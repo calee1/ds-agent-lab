@@ -97,7 +97,7 @@ function apiDevPlugin(apiKey: string): Plugin {
           }
           const client = new Anthropic({ apiKey })
           const message = await client.messages.create({
-            model: 'claude-sonnet-4-6',
+            model: 'claude-haiku-5-5',
             max_tokens: 4096,
             system: SYSTEM_PROMPT,
             messages: [{ role: 'user', content: prompt.trim() }],
