@@ -23,11 +23,18 @@ export default function HaxDemo() {
     iframeRef.current?.contentWindow?.postMessage({ type: "render", code }, "*")
   }
 
-  function handleIframeLoad() {
-    if (typeof state === "object" && "code" in state) {
-      postCode((state as { code: string }).code)
+  // Listen for preview-ready so we send code after the iframe's message listener is live
+  useEffect(() => {
+    function handlePreviewReady(event: MessageEvent) {
+      if ((event.data as { type?: string })?.type !== "preview-ready") return
+      if (typeof state === "object" && "code" in state) {
+        postCode((state as { code: string }).code)
+      }
     }
-  }
+    window.addEventListener("message", handlePreviewReady)
+    return () => window.removeEventListener("message", handlePreviewReady)
+  }, [state])
+
 
   async function handleGenerate() {
     if (!prompt.trim() || state === "loading") return
@@ -161,7 +168,6 @@ export default function HaxDemo() {
                     <iframe
                       ref={iframeRef}
                       src="/preview"
-                      onLoad={handleIframeLoad}
                       title="Generated UI preview"
                       className="w-full"
                       style={{ height: "500px", border: "none", display: "block" }}

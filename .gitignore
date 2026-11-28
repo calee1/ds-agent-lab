@@ -5,3 +5,5 @@ reports
 *.log
 .env.local
 .env*.local
+
+.vercel

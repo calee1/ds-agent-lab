@@ -115,6 +115,8 @@ export default function Preview() {
     }
 
     window.addEventListener("message", handleMessage)
+    // Signal to the parent that this listener is now live
+    window.parent.postMessage({ type: "preview-ready" }, "*")
     return () => window.removeEventListener("message", handleMessage)
   }, [])
 
