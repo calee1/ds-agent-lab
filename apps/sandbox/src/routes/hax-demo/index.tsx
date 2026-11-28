@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockCopyButton } from "@/components/ui/code-block"
 
 type GenState = "idle" | "loading" | { code: string } | { error: string }
 
@@ -149,30 +148,14 @@ export default function HaxDemo() {
               )}
 
               {hasCode && (
-                <div className="space-y-4">
-                  <CodeBlock>
-                    <CodeBlockHeader>
-                      <CodeBlockTitle>Generated component</CodeBlockTitle>
-                      <CodeBlockActions>
-                        <CodeBlockCopyButton value={(state as { code: string }).code} />
-                      </CodeBlockActions>
-                    </CodeBlockHeader>
-                    <CodeBlockContent>{(state as { code: string }).code}</CodeBlockContent>
-                  </CodeBlock>
-
-                  <div className="rounded-lg border border-border overflow-hidden">
-                    <div className="px-3 py-2 border-b border-border bg-muted flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">Live preview</span>
-                      <Badge variant="secondary" className="text-xs">Gate 1 pending — run pnpm validate locally</Badge>
-                    </div>
-                    <iframe
-                      ref={iframeRef}
-                      src="/preview"
-                      title="Generated UI preview"
-                      className="w-full"
-                      style={{ height: "500px", border: "none", display: "block" }}
-                    />
-                  </div>
+                <div className="rounded-lg border border-border overflow-hidden">
+                  <iframe
+                    ref={iframeRef}
+                    src="/preview"
+                    title="Generated UI preview"
+                    className="w-full"
+                    style={{ height: "600px", border: "none", display: "block" }}
+                  />
                 </div>
               )}
             </section>
