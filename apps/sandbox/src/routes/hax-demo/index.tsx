@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 
 type GenState = "idle" | "loading" | { code: string } | { error: string }
+type Skin = "default" | "branded" | "wireframe"
+type Mode = "light" | "dark"
 
 export default function HaxDemo() {
   useEffect(() => {
@@ -16,10 +18,16 @@ export default function HaxDemo() {
 
   const [prompt, setPrompt] = useState("")
   const [state, setState] = useState<GenState>("idle")
+  const [previewSkin, setPreviewSkin] = useState<Skin>("default")
+  const [previewMode, setPreviewMode] = useState<Mode>("light")
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
   function postCode(code: string) {
     iframeRef.current?.contentWindow?.postMessage({ type: "render", code }, "*")
+  }
+
+  function postSkin(skin: Skin, mode: Mode) {
+    iframeRef.current?.contentWindow?.postMessage({ type: "skin-change", skin, mode }, "*")
   }
 
   // Listen for preview-ready so we send code after the iframe's message listener is live
@@ -28,12 +36,18 @@ export default function HaxDemo() {
       if ((event.data as { type?: string })?.type !== "preview-ready") return
       if (typeof state === "object" && "code" in state) {
         postCode((state as { code: string }).code)
+        postSkin(previewSkin, previewMode)
       }
     }
     window.addEventListener("message", handlePreviewReady)
     return () => window.removeEventListener("message", handlePreviewReady)
-  }, [state])
+  }, [state, previewSkin, previewMode])
 
+  // Keep preview skin in sync when it changes
+  const hasCode = typeof state === "object" && "code" in state
+  useEffect(() => {
+    if (hasCode) postSkin(previewSkin, previewMode)
+  }, [previewSkin, previewMode, hasCode])
 
   async function handleGenerate() {
     if (!prompt.trim() || state === "loading") return
@@ -52,7 +66,6 @@ export default function HaxDemo() {
     }
   }
 
-  const hasCode = typeof state === "object" && "code" in state
   const hasError = typeof state === "object" && "error" in state
 
   return (
@@ -148,14 +161,42 @@ export default function HaxDemo() {
               )}
 
               {hasCode && (
-                <div className="rounded-lg border border-border overflow-hidden">
-                  <iframe
-                    ref={iframeRef}
-                    src="/preview"
-                    title="Generated UI preview"
-                    className="w-full"
-                    style={{ height: "600px", border: "none", display: "block" }}
-                  />
+                <div>
+                  <div className="rounded-lg border border-border overflow-hidden">
+                    <iframe
+                      ref={iframeRef}
+                      src="/preview"
+                      title="Generated UI preview"
+                      className="w-full"
+                      style={{ height: "600px", border: "none", display: "block" }}
+                    />
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1">
+                      {(["default", "branded", "wireframe"] as const).map((s) => (
+                        <Button
+                          key={s}
+                          variant={previewSkin === s ? "secondary" : "ghost"}
+                          size="sm"
+                          onClick={() => setPreviewSkin(s)}
+                        >
+                          {s.charAt(0).toUpperCase() + s.slice(1)}
+                        </Button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {(["light", "dark"] as const).map((m) => (
+                        <Button
+                          key={m}
+                          variant={previewMode === m ? "secondary" : "ghost"}
+                          size="sm"
+                          onClick={() => setPreviewMode(m)}
+                        >
+                          {m.charAt(0).toUpperCase() + m.slice(1)}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </section>

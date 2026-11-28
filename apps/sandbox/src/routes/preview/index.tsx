@@ -105,8 +105,15 @@ export default function Preview() {
     document.head.appendChild(script)
 
     function handleMessage(event: MessageEvent) {
-      if (!event.data || (event.data as { type?: string }).type !== "render") return
-      const code = (event.data as { code: string }).code
+      const data = event.data as { type?: string; code?: string; skin?: string; mode?: string }
+      if (!data) return
+      if (data.type === "skin-change") {
+        if (data.skin) document.documentElement.setAttribute("data-skin", data.skin)
+        document.documentElement.classList.toggle("dark", data.mode === "dark")
+        return
+      }
+      if (data.type !== "render") return
+      const code = data.code ?? ""
       if ((window as unknown as { Babel?: unknown }).Babel) {
         renderCode(code)
       } else {
