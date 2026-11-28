@@ -61,11 +61,7 @@ DESIGN RULES:
 
 OUTPUT: Return ONLY the component code — no markdown fences, no explanations, no comments.`
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 })
-  }
-
+export async function POST(req: Request): Promise<Response> {
   let prompt: string
   try {
     const body = await req.json() as { prompt?: string }
@@ -87,7 +83,7 @@ export default async function handler(req: Request): Promise<Response> {
 
   const message = await client.messages.create({
     model: "claude-sonnet-4-6",
-    max_tokens: 2048,
+    max_tokens: 4096,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: prompt }],
   })
