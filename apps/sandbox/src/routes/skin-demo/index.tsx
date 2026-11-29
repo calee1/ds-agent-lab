@@ -266,12 +266,18 @@ export default function SkinDemo() {
   }
 
   useEffect(() => {
+    window.scrollTo(0, 0)
+    // cmdk calls scrollIntoView during its mount effects; correct after the full effects cycle
+    const timer = setTimeout(() => window.scrollTo(0, 0), 0)
     document.documentElement.setAttribute("data-skin", skin)
     document.documentElement.classList.toggle("dark", mode === "dark")
 
     const resetSkin = () => localStorage.setItem("skin", "branded")
     window.addEventListener("pagehide", resetSkin)
-    return () => window.removeEventListener("pagehide", resetSkin)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("pagehide", resetSkin)
+    }
   }, [])
 
   return (
@@ -412,6 +418,172 @@ export default function SkinDemo() {
               </Card>
             </section>
 
+            {/* ── Calendar ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Calendar</h2>
+              <Calendar
+                mode="single"
+                selected={calendarDate}
+                onSelect={setCalendarDate}
+                className="rounded-md border border-border w-fit"
+              />
+            </section>
+
+            {/* ── Carousel ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Carousel</h2>
+              <Carousel className="w-full max-w-sm">
+                <CarouselContent>
+                  {["Design tokens", "Component API", "Decision records", "Skins & modes", "Validation gates"].map((title, i) => (
+                    <CarouselItem key={i}>
+                      <Card>
+                        <CardContent className="flex aspect-square items-center justify-center p-6">
+                          <div className="text-center space-y-2">
+                            <p className="text-4xl font-bold text-muted-foreground">{i + 1}</p>
+                            <p className="text-sm font-medium">{title}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious />
+                <CarouselNext />
+              </Carousel>
+            </section>
+
+            {/* ── Command ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Command</h2>
+              <Command className="rounded-lg border border-border shadow-sm max-w-sm">
+                <CommandInput placeholder="Search components…" />
+                <CommandList>
+                  <CommandEmpty>No results found.</CommandEmpty>
+                  <CommandGroup heading="Components">
+                    <CommandItem>Button</CommandItem>
+                    <CommandItem>Card</CommandItem>
+                    <CommandItem>Dialog</CommandItem>
+                    <CommandItem>Input</CommandItem>
+                  </CommandGroup>
+                  <CommandSeparator />
+                  <CommandGroup heading="Navigation">
+                    <CommandItem>Menubar</CommandItem>
+                    <CommandItem>Navigation Menu</CommandItem>
+                    <CommandItem>Tabs</CommandItem>
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </section>
+
+            {/* ── Data display ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Data display</h2>
+              <div className="space-y-6">
+                <Accordion defaultValue={["item-1"]}>
+                  <AccordionItem value="item-1">
+                    <AccordionTrigger>What is a design system?</AccordionTrigger>
+                    <AccordionContent>
+                      A design system is a collection of reusable components guided by clear standards
+                      that ensure consistency across a product.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="item-2">
+                    <AccordionTrigger>How do I use the token system?</AccordionTrigger>
+                    <AccordionContent>
+                      Reference semantic token classes like <code>bg-background</code> and{" "}
+                      <code>text-foreground</code> in your Tailwind classes.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="item-3">
+                    <AccordionTrigger>Can I add custom skins?</AccordionTrigger>
+                    <AccordionContent>
+                      Yes — add a skin JSON file to <code>packages/registry/skins/</code> and rebuild
+                      the registry with <code>pnpm registry:build</code>.
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+                <Collapsible>
+                  <CollapsibleTrigger render={<Button variant="outline" type="button" />}>
+                    Toggle collapsible
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="mt-2">
+                    <div className="rounded-md border border-border bg-muted p-4">
+                      <p className="text-sm">Hidden content revealed when expanded.</p>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar><AvatarImage src="" alt="Alex" /><AvatarFallback className="text-foreground">AX</AvatarFallback></Avatar>
+                    <Avatar><AvatarImage src="" alt="Sam" /><AvatarFallback className="text-foreground">SM</AvatarFallback></Avatar>
+                    <Avatar><AvatarImage src="" alt="Jordan" /><AvatarFallback className="text-foreground">JD</AvatarFallback></Avatar>
+                  </div>
+                  <AvatarGroup>
+                    <Avatar><AvatarFallback className="text-foreground">AX</AvatarFallback></Avatar>
+                    <Avatar><AvatarFallback className="text-foreground">SM</AvatarFallback></Avatar>
+                    <Avatar><AvatarFallback className="text-foreground">JD</AvatarFallback></Avatar>
+                    <AvatarGroupCount className="text-foreground">+5</AvatarGroupCount>
+                  </AvatarGroup>
+                </div>
+                <ScrollArea className="h-40 rounded-md border border-border">
+                  <div className="p-4 space-y-2">
+                    {Array.from({ length: 15 }, (_, i) => (
+                      <p key={i} className="text-sm text-muted-foreground">
+                        Scroll area item {i + 1} — keep scrolling to see more content.
+                      </p>
+                    ))}
+                  </div>
+                  <ScrollBar orientation="vertical" />
+                </ScrollArea>
+                <div className="space-y-3">
+                  <p className="text-sm">Content above the separator</p>
+                  <Separator />
+                  <p className="text-sm">Content below the separator</p>
+                </div>
+              </div>
+            </section>
+
+            {/* ── Feedback ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Feedback</h2>
+              <div className="space-y-4">
+                <Alert>
+                  <AlertTitle>Heads up!</AlertTitle>
+                  <AlertDescription>
+                    This is a default alert for informational messages.
+                  </AlertDescription>
+                </Alert>
+                <Progress value={60}>
+                  <ProgressLabel>Upload progress</ProgressLabel>
+                  <ProgressValue />
+                </Progress>
+                <Card>
+                  <CardContent className="pt-6 space-y-4">
+                    <div className="flex items-center gap-3">
+                      <Spinner />
+                      <span className="text-sm text-muted-foreground">Loading…</span>
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-4/5" />
+                      <Skeleton className="h-4 w-3/5" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <div>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() =>
+                      toast.add({ title: "Toast triggered", description: "The toast system is working." })
+                    }
+                  >
+                    Show toast
+                  </Button>
+                </div>
+              </div>
+            </section>
+
             {/* ── Form controls ── */}
             <section>
               <h2 className="text-lg font-semibold mb-4">Form controls</h2>
@@ -491,44 +663,164 @@ export default function SkinDemo() {
               </Card>
             </section>
 
-            {/* ── Feedback ── */}
+            {/* ── Misc ── */}
             <section>
-              <h2 className="text-lg font-semibold mb-4">Feedback</h2>
-              <div className="space-y-4">
-                <Alert>
-                  <AlertTitle>Heads up!</AlertTitle>
-                  <AlertDescription>
-                    This is a default alert for informational messages.
-                  </AlertDescription>
-                </Alert>
-                <Progress value={60}>
-                  <ProgressLabel>Upload progress</ProgressLabel>
-                  <ProgressValue />
-                </Progress>
-                <Card>
-                  <CardContent className="pt-6 space-y-4">
-                    <div className="flex items-center gap-3">
-                      <Spinner />
-                      <span className="text-sm text-muted-foreground">Loading…</span>
-                    </div>
-                    <div className="space-y-2">
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-4/5" />
-                      <Skeleton className="h-4 w-3/5" />
-                    </div>
-                  </CardContent>
-                </Card>
-                <div>
-                  <Button
-                    variant="outline"
-                    type="button"
-                    onClick={() =>
-                      toast.add({ title: "Toast triggered", description: "The toast system is working." })
-                    }
-                  >
-                    Show toast
-                  </Button>
+              <h2 className="text-lg font-semibold mb-4">Misc</h2>
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Keyboard shortcuts</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <KbdGroup><Kbd className="text-foreground">⌘</Kbd><Kbd className="text-foreground">K</Kbd></KbdGroup>
+                    <KbdGroup><Kbd className="text-foreground">Ctrl</Kbd><Kbd className="text-foreground">Shift</Kbd><Kbd className="text-foreground">P</Kbd></KbdGroup>
+                    <KbdGroup><Kbd className="text-foreground">Alt</Kbd><Kbd className="text-foreground">F4</Kbd></KbdGroup>
+                  </div>
                 </div>
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">Toggle</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Toggle className="text-foreground">Bold</Toggle>
+                    <Toggle variant="outline" defaultPressed className="text-foreground">Italic</Toggle>
+                    <Toggle variant="outline" className="text-foreground">Underline</Toggle>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">Toggle group</p>
+                  <ToggleGroup defaultValue={["center"]}>
+                    <ToggleGroupItem value="left" aria-label="Align left" className="text-foreground">Left</ToggleGroupItem>
+                    <ToggleGroupItem value="center" aria-label="Align center" className="text-foreground">Center</ToggleGroupItem>
+                    <ToggleGroupItem value="right" aria-label="Align right" className="text-foreground">Right</ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
+                <CodeBlock>
+                  <CodeBlockHeader>
+                    <CodeBlockTitle>example.ts</CodeBlockTitle>
+                    <CodeBlockActions>
+                      <CodeBlockCopyButton value={codeSnippet} />
+                    </CodeBlockActions>
+                  </CodeBlockHeader>
+                  <CodeBlockContent>
+                    {codeSnippet.split("\n").map((line, i) => (
+                      <CodeBlockLine key={i}>{line}</CodeBlockLine>
+                    ))}
+                  </CodeBlockContent>
+                </CodeBlock>
+              </div>
+            </section>
+
+            {/* ── Navigation ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Navigation</h2>
+              <div className="space-y-6">
+                <Tabs defaultValue="overview">
+                  <TabsList>
+                    <TabsTrigger value="overview" className="text-foreground dark:text-foreground">Overview</TabsTrigger>
+                    <TabsTrigger value="analytics" className="text-foreground dark:text-foreground">Analytics</TabsTrigger>
+                    <TabsTrigger value="settings" className="text-foreground dark:text-foreground">Settings</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="overview" className="mt-4">
+                    <p className="text-sm text-muted-foreground">Overview tab content goes here.</p>
+                  </TabsContent>
+                  <TabsContent value="analytics" className="mt-4">
+                    <p className="text-sm text-muted-foreground">Analytics tab content goes here.</p>
+                  </TabsContent>
+                  <TabsContent value="settings" className="mt-4">
+                    <p className="text-sm text-muted-foreground">Settings tab content goes here.</p>
+                  </TabsContent>
+                </Tabs>
+                <Breadcrumb>
+                  <BreadcrumbList>
+                    <BreadcrumbItem>
+                      <BreadcrumbLink href="#">Home</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink href="#">Components</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>Gallery</BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </BreadcrumbList>
+                </Breadcrumb>
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem><PaginationPrevious href="#" /></PaginationItem>
+                    <PaginationItem><PaginationLink href="#">1</PaginationLink></PaginationItem>
+                    <PaginationItem><PaginationLink href="#">2</PaginationLink></PaginationItem>
+                    <PaginationItem><PaginationLink href="#" isActive>3</PaginationLink></PaginationItem>
+                    <PaginationItem><PaginationLink href="#">4</PaginationLink></PaginationItem>
+                    <PaginationItem><PaginationLink href="#">5</PaginationLink></PaginationItem>
+                    <PaginationItem><PaginationNext href="#" /></PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+                <Menubar>
+                  <MenubarMenu>
+                    <MenubarTrigger>File</MenubarTrigger>
+                    <MenubarContent>
+                      <MenubarLabel>Document</MenubarLabel>
+                      <MenubarSeparator />
+                      <MenubarItem>New <MenubarShortcut>⌘N</MenubarShortcut></MenubarItem>
+                      <MenubarItem>Open <MenubarShortcut>⌘O</MenubarShortcut></MenubarItem>
+                      <MenubarItem>Save <MenubarShortcut>⌘S</MenubarShortcut></MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                  <MenubarMenu>
+                    <MenubarTrigger>Edit</MenubarTrigger>
+                    <MenubarContent>
+                      <MenubarItem>Undo <MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
+                      <MenubarItem>Redo <MenubarShortcut>⌘⇧Z</MenubarShortcut></MenubarItem>
+                      <MenubarSeparator />
+                      <MenubarItem>Cut</MenubarItem>
+                      <MenubarItem>Copy</MenubarItem>
+                      <MenubarItem>Paste</MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                  <MenubarMenu>
+                    <MenubarTrigger>View</MenubarTrigger>
+                    <MenubarContent>
+                      <MenubarItem>Zoom in</MenubarItem>
+                      <MenubarItem>Zoom out</MenubarItem>
+                      <MenubarSeparator />
+                      <MenubarItem>Full screen</MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                </Menubar>
+                <NavigationMenu>
+                  <NavigationMenuList>
+                    <NavigationMenuItem>
+                      <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+                      <NavigationMenuContent>
+                        <ul className="grid w-[300px] gap-2 p-4">
+                          <li>
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                              Introduction
+                            </NavigationMenuLink>
+                          </li>
+                          <li>
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                              Installation
+                            </NavigationMenuLink>
+                          </li>
+                          <li>
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                              Theming
+                            </NavigationMenuLink>
+                          </li>
+                        </ul>
+                      </NavigationMenuContent>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                        Components
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                        Docs
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                  </NavigationMenuList>
+                </NavigationMenu>
               </div>
             </section>
 
@@ -665,292 +957,6 @@ export default function SkinDemo() {
                   </ContextMenuContent>
                 </ContextMenu>
               </div>
-            </section>
-
-            {/* ── Navigation ── */}
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Navigation</h2>
-              <div className="space-y-6">
-                <Tabs defaultValue="overview">
-                  <TabsList>
-                    <TabsTrigger value="overview" className="text-foreground dark:text-foreground">Overview</TabsTrigger>
-                    <TabsTrigger value="analytics" className="text-foreground dark:text-foreground">Analytics</TabsTrigger>
-                    <TabsTrigger value="settings" className="text-foreground dark:text-foreground">Settings</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="overview" className="mt-4">
-                    <p className="text-sm text-muted-foreground">Overview tab content goes here.</p>
-                  </TabsContent>
-                  <TabsContent value="analytics" className="mt-4">
-                    <p className="text-sm text-muted-foreground">Analytics tab content goes here.</p>
-                  </TabsContent>
-                  <TabsContent value="settings" className="mt-4">
-                    <p className="text-sm text-muted-foreground">Settings tab content goes here.</p>
-                  </TabsContent>
-                </Tabs>
-                <Breadcrumb>
-                  <BreadcrumbList>
-                    <BreadcrumbItem>
-                      <BreadcrumbLink href="#">Home</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      <BreadcrumbLink href="#">Components</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      <BreadcrumbPage>Gallery</BreadcrumbPage>
-                    </BreadcrumbItem>
-                  </BreadcrumbList>
-                </Breadcrumb>
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem><PaginationPrevious href="#" /></PaginationItem>
-                    <PaginationItem><PaginationLink href="#">1</PaginationLink></PaginationItem>
-                    <PaginationItem><PaginationLink href="#">2</PaginationLink></PaginationItem>
-                    <PaginationItem><PaginationLink href="#" isActive>3</PaginationLink></PaginationItem>
-                    <PaginationItem><PaginationLink href="#">4</PaginationLink></PaginationItem>
-                    <PaginationItem><PaginationLink href="#">5</PaginationLink></PaginationItem>
-                    <PaginationItem><PaginationNext href="#" /></PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-                <Menubar>
-                  <MenubarMenu>
-                    <MenubarTrigger>File</MenubarTrigger>
-                    <MenubarContent>
-                      <MenubarLabel>Document</MenubarLabel>
-                      <MenubarSeparator />
-                      <MenubarItem>New <MenubarShortcut>⌘N</MenubarShortcut></MenubarItem>
-                      <MenubarItem>Open <MenubarShortcut>⌘O</MenubarShortcut></MenubarItem>
-                      <MenubarItem>Save <MenubarShortcut>⌘S</MenubarShortcut></MenubarItem>
-                    </MenubarContent>
-                  </MenubarMenu>
-                  <MenubarMenu>
-                    <MenubarTrigger>Edit</MenubarTrigger>
-                    <MenubarContent>
-                      <MenubarItem>Undo <MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
-                      <MenubarItem>Redo <MenubarShortcut>⌘⇧Z</MenubarShortcut></MenubarItem>
-                      <MenubarSeparator />
-                      <MenubarItem>Cut</MenubarItem>
-                      <MenubarItem>Copy</MenubarItem>
-                      <MenubarItem>Paste</MenubarItem>
-                    </MenubarContent>
-                  </MenubarMenu>
-                  <MenubarMenu>
-                    <MenubarTrigger>View</MenubarTrigger>
-                    <MenubarContent>
-                      <MenubarItem>Zoom in</MenubarItem>
-                      <MenubarItem>Zoom out</MenubarItem>
-                      <MenubarSeparator />
-                      <MenubarItem>Full screen</MenubarItem>
-                    </MenubarContent>
-                  </MenubarMenu>
-                </Menubar>
-                <NavigationMenu>
-                  <NavigationMenuList>
-                    <NavigationMenuItem>
-                      <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
-                      <NavigationMenuContent>
-                        <ul className="grid w-[300px] gap-2 p-4">
-                          <li>
-                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-                              Introduction
-                            </NavigationMenuLink>
-                          </li>
-                          <li>
-                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-                              Installation
-                            </NavigationMenuLink>
-                          </li>
-                          <li>
-                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-                              Theming
-                            </NavigationMenuLink>
-                          </li>
-                        </ul>
-                      </NavigationMenuContent>
-                    </NavigationMenuItem>
-                    <NavigationMenuItem>
-                      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-                        Components
-                      </NavigationMenuLink>
-                    </NavigationMenuItem>
-                    <NavigationMenuItem>
-                      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-                        Docs
-                      </NavigationMenuLink>
-                    </NavigationMenuItem>
-                  </NavigationMenuList>
-                </NavigationMenu>
-              </div>
-            </section>
-
-            {/* ── Data display ── */}
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Data display</h2>
-              <div className="space-y-6">
-                <Accordion defaultValue={["item-1"]}>
-                  <AccordionItem value="item-1">
-                    <AccordionTrigger>What is a design system?</AccordionTrigger>
-                    <AccordionContent>
-                      A design system is a collection of reusable components guided by clear standards
-                      that ensure consistency across a product.
-                    </AccordionContent>
-                  </AccordionItem>
-                  <AccordionItem value="item-2">
-                    <AccordionTrigger>How do I use the token system?</AccordionTrigger>
-                    <AccordionContent>
-                      Reference semantic token classes like <code>bg-background</code> and{" "}
-                      <code>text-foreground</code> in your Tailwind classes.
-                    </AccordionContent>
-                  </AccordionItem>
-                  <AccordionItem value="item-3">
-                    <AccordionTrigger>Can I add custom skins?</AccordionTrigger>
-                    <AccordionContent>
-                      Yes — add a skin JSON file to <code>packages/registry/skins/</code> and rebuild
-                      the registry with <code>pnpm registry:build</code>.
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-                <Collapsible>
-                  <CollapsibleTrigger render={<Button variant="outline" type="button" />}>
-                    Toggle collapsible
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="mt-2">
-                    <div className="rounded-md border border-border bg-muted p-4">
-                      <p className="text-sm">Hidden content revealed when expanded.</p>
-                    </div>
-                  </CollapsibleContent>
-                </Collapsible>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Avatar><AvatarImage src="" alt="Alex" /><AvatarFallback className="text-foreground">AX</AvatarFallback></Avatar>
-                    <Avatar><AvatarImage src="" alt="Sam" /><AvatarFallback className="text-foreground">SM</AvatarFallback></Avatar>
-                    <Avatar><AvatarImage src="" alt="Jordan" /><AvatarFallback className="text-foreground">JD</AvatarFallback></Avatar>
-                  </div>
-                  <AvatarGroup>
-                    <Avatar><AvatarFallback className="text-foreground">AX</AvatarFallback></Avatar>
-                    <Avatar><AvatarFallback className="text-foreground">SM</AvatarFallback></Avatar>
-                    <Avatar><AvatarFallback className="text-foreground">JD</AvatarFallback></Avatar>
-                    <AvatarGroupCount className="text-foreground">+5</AvatarGroupCount>
-                  </AvatarGroup>
-                </div>
-                <ScrollArea className="h-40 rounded-md border border-border">
-                  <div className="p-4 space-y-2">
-                    {Array.from({ length: 15 }, (_, i) => (
-                      <p key={i} className="text-sm text-muted-foreground">
-                        Scroll area item {i + 1} — keep scrolling to see more content.
-                      </p>
-                    ))}
-                  </div>
-                  <ScrollBar orientation="vertical" />
-                </ScrollArea>
-                <div className="space-y-3">
-                  <p className="text-sm">Content above the separator</p>
-                  <Separator />
-                  <p className="text-sm">Content below the separator</p>
-                </div>
-              </div>
-            </section>
-
-            {/* ── Misc ── */}
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Misc</h2>
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Keyboard shortcuts</p>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <KbdGroup><Kbd className="text-foreground">⌘</Kbd><Kbd className="text-foreground">K</Kbd></KbdGroup>
-                    <KbdGroup><Kbd className="text-foreground">Ctrl</Kbd><Kbd className="text-foreground">Shift</Kbd><Kbd className="text-foreground">P</Kbd></KbdGroup>
-                    <KbdGroup><Kbd className="text-foreground">Alt</Kbd><Kbd className="text-foreground">F4</Kbd></KbdGroup>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">Toggle</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Toggle className="text-foreground">Bold</Toggle>
-                    <Toggle variant="outline" defaultPressed className="text-foreground">Italic</Toggle>
-                    <Toggle variant="outline" className="text-foreground">Underline</Toggle>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">Toggle group</p>
-                  <ToggleGroup defaultValue={["center"]}>
-                    <ToggleGroupItem value="left" aria-label="Align left" className="text-foreground">Left</ToggleGroupItem>
-                    <ToggleGroupItem value="center" aria-label="Align center" className="text-foreground">Center</ToggleGroupItem>
-                    <ToggleGroupItem value="right" aria-label="Align right" className="text-foreground">Right</ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
-                <CodeBlock>
-                  <CodeBlockHeader>
-                    <CodeBlockTitle>example.ts</CodeBlockTitle>
-                    <CodeBlockActions>
-                      <CodeBlockCopyButton value={codeSnippet} />
-                    </CodeBlockActions>
-                  </CodeBlockHeader>
-                  <CodeBlockContent>
-                    {codeSnippet.split("\n").map((line, i) => (
-                      <CodeBlockLine key={i}>{line}</CodeBlockLine>
-                    ))}
-                  </CodeBlockContent>
-                </CodeBlock>
-              </div>
-            </section>
-
-            {/* ── Calendar ── */}
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Calendar</h2>
-              <Calendar
-                mode="single"
-                selected={calendarDate}
-                onSelect={setCalendarDate}
-                className="rounded-md border border-border w-fit"
-              />
-            </section>
-
-            {/* ── Carousel ── */}
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Carousel</h2>
-              <Carousel className="w-full max-w-sm">
-                <CarouselContent>
-                  {["Design tokens", "Component API", "Decision records", "Skins & modes", "Validation gates"].map((title, i) => (
-                    <CarouselItem key={i}>
-                      <Card>
-                        <CardContent className="flex aspect-square items-center justify-center p-6">
-                          <div className="text-center space-y-2">
-                            <p className="text-4xl font-bold text-muted-foreground">{i + 1}</p>
-                            <p className="text-sm font-medium">{title}</p>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-              </Carousel>
-            </section>
-
-            {/* ── Command ── */}
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Command</h2>
-              <Command className="rounded-lg border border-border shadow-sm max-w-sm">
-                <CommandInput placeholder="Search components…" />
-                <CommandList>
-                  <CommandEmpty>No results found.</CommandEmpty>
-                  <CommandGroup heading="Components">
-                    <CommandItem>Button</CommandItem>
-                    <CommandItem>Card</CommandItem>
-                    <CommandItem>Dialog</CommandItem>
-                    <CommandItem>Input</CommandItem>
-                  </CommandGroup>
-                  <CommandSeparator />
-                  <CommandGroup heading="Navigation">
-                    <CommandItem>Menubar</CommandItem>
-                    <CommandItem>Navigation Menu</CommandItem>
-                    <CommandItem>Tabs</CommandItem>
-                  </CommandGroup>
-                </CommandList>
-              </Command>
             </section>
 
             {/* ── Resizable ── */}
