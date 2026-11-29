@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import {
   Home, Search, Settings, Bell, Menu, X, ChevronRight, ChevronDown,
   Plus, Pencil, Trash2, Check, User, Mail, Lock, Eye, Download,
-  LogOut, Calendar, ArrowRight, ArrowLeft,
+  LogOut, Calendar as CalendarIcon, ArrowRight, ArrowLeft,
 } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -59,6 +59,37 @@ import { Textarea } from "@/components/ui/textarea"
 import { Toaster, toast } from "@/components/ui/toast"
 import { Toggle } from "@/components/ui/toggle"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
+  AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Calendar } from "@/components/ui/calendar"
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel"
+import {
+  Command, CommandInput, CommandList, CommandEmpty,
+  CommandGroup, CommandItem, CommandSeparator,
+} from "@/components/ui/command"
+import {
+  ContextMenu, ContextMenuContent, ContextMenuItem,
+  ContextMenuLabel, ContextMenuSeparator, ContextMenuTrigger,
+} from "@/components/ui/context-menu"
+import {
+  Drawer, DrawerClose, DrawerContent, DrawerDescription,
+  DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger,
+} from "@/components/ui/drawer"
+import {
+  Menubar, MenubarContent, MenubarItem, MenubarLabel,
+  MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger,
+} from "@/components/ui/menubar"
+import {
+  NavigationMenu, NavigationMenuContent, NavigationMenuItem,
+  NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu"
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
+import { Slider } from "@/components/ui/slider"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 // ── Static data ──────────────────────────────────────────────────────────────
 
@@ -151,7 +182,7 @@ const ICONS = [
   { Icon: Eye,          name: "Eye" },
   { Icon: Download,     name: "Download" },
   { Icon: LogOut,       name: "LogOut" },
-  { Icon: Calendar,     name: "Calendar" },
+  { Icon: CalendarIcon, name: "Calendar" },
   { Icon: ArrowRight,   name: "ArrowRight" },
 ] as const
 
@@ -213,6 +244,8 @@ function SkinSwitcherInline({
 // ── Page component ───────────────────────────────────────────────────────────
 
 export default function SkinDemo() {
+  const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined)
+  const [sliderValue, setSliderValue] = useState([50])
   const [skin, setSkinState] = useState<Skin>(
     () => (localStorage.getItem("skin") as Skin) ?? "branded"
   )
@@ -443,6 +476,17 @@ export default function SkinDemo() {
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
+                  <div className="space-y-2">
+                    <Label>Slider — {sliderValue[0]}%</Label>
+                    <Slider
+                      value={sliderValue}
+                      onValueChange={(v) => setSliderValue(Array.isArray(v) ? [...v] : [v as number])}
+                      min={0}
+                      max={100}
+                      step={1}
+                      className="w-full max-w-xs"
+                    />
+                  </div>
                 </CardContent>
               </Card>
             </section>
@@ -570,6 +614,56 @@ export default function SkinDemo() {
                     <DropdownMenuItem>Log out</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <AlertDialog>
+                  <AlertDialogTrigger render={<Button variant="outline" type="button" />}>
+                    Alert dialog
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete this item?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. The item will be permanently removed.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+                <Drawer>
+                  <DrawerTrigger render={<Button variant="outline" type="button" />}>
+                    Open drawer
+                  </DrawerTrigger>
+                  <DrawerContent>
+                    <DrawerHeader>
+                      <DrawerTitle>Drawer title</DrawerTitle>
+                      <DrawerDescription>
+                        Slides up from the bottom of the screen. Good for mobile-first actions.
+                      </DrawerDescription>
+                    </DrawerHeader>
+                    <DrawerFooter>
+                      <DrawerClose render={<Button variant="outline" type="button" />}>
+                        Close
+                      </DrawerClose>
+                    </DrawerFooter>
+                  </DrawerContent>
+                </Drawer>
+                <ContextMenu>
+                  <ContextMenuTrigger>
+                    <div className="flex h-10 items-center justify-center rounded-md border border-dashed border-border px-4 text-sm text-muted-foreground cursor-context-menu select-none">
+                      Right-click me
+                    </div>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuLabel>Context menu</ContextMenuLabel>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem>Open</ContextMenuItem>
+                    <ContextMenuItem>Copy link</ContextMenuItem>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem>Delete</ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
               </div>
             </section>
 
@@ -619,6 +713,74 @@ export default function SkinDemo() {
                     <PaginationItem><PaginationNext href="#" /></PaginationItem>
                   </PaginationContent>
                 </Pagination>
+                <Menubar>
+                  <MenubarMenu>
+                    <MenubarTrigger>File</MenubarTrigger>
+                    <MenubarContent>
+                      <MenubarLabel>Document</MenubarLabel>
+                      <MenubarSeparator />
+                      <MenubarItem>New <MenubarShortcut>⌘N</MenubarShortcut></MenubarItem>
+                      <MenubarItem>Open <MenubarShortcut>⌘O</MenubarShortcut></MenubarItem>
+                      <MenubarItem>Save <MenubarShortcut>⌘S</MenubarShortcut></MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                  <MenubarMenu>
+                    <MenubarTrigger>Edit</MenubarTrigger>
+                    <MenubarContent>
+                      <MenubarItem>Undo <MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
+                      <MenubarItem>Redo <MenubarShortcut>⌘⇧Z</MenubarShortcut></MenubarItem>
+                      <MenubarSeparator />
+                      <MenubarItem>Cut</MenubarItem>
+                      <MenubarItem>Copy</MenubarItem>
+                      <MenubarItem>Paste</MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                  <MenubarMenu>
+                    <MenubarTrigger>View</MenubarTrigger>
+                    <MenubarContent>
+                      <MenubarItem>Zoom in</MenubarItem>
+                      <MenubarItem>Zoom out</MenubarItem>
+                      <MenubarSeparator />
+                      <MenubarItem>Full screen</MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                </Menubar>
+                <NavigationMenu>
+                  <NavigationMenuList>
+                    <NavigationMenuItem>
+                      <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+                      <NavigationMenuContent>
+                        <ul className="grid w-[300px] gap-2 p-4">
+                          <li>
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                              Introduction
+                            </NavigationMenuLink>
+                          </li>
+                          <li>
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                              Installation
+                            </NavigationMenuLink>
+                          </li>
+                          <li>
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                              Theming
+                            </NavigationMenuLink>
+                          </li>
+                        </ul>
+                      </NavigationMenuContent>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                        Components
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
+                        Docs
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                  </NavigationMenuList>
+                </NavigationMenu>
               </div>
             </section>
 
@@ -710,6 +872,14 @@ export default function SkinDemo() {
                     <Toggle variant="outline" className="text-foreground">Underline</Toggle>
                   </div>
                 </div>
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">Toggle group</p>
+                  <ToggleGroup defaultValue={["center"]}>
+                    <ToggleGroupItem value="left" aria-label="Align left" className="text-foreground">Left</ToggleGroupItem>
+                    <ToggleGroupItem value="center" aria-label="Align center" className="text-foreground">Center</ToggleGroupItem>
+                    <ToggleGroupItem value="right" aria-label="Align right" className="text-foreground">Right</ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
                 <CodeBlock>
                   <CodeBlockHeader>
                     <CodeBlockTitle>example.ts</CodeBlockTitle>
@@ -724,6 +894,84 @@ export default function SkinDemo() {
                   </CodeBlockContent>
                 </CodeBlock>
               </div>
+            </section>
+
+            {/* ── Calendar ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Calendar</h2>
+              <Calendar
+                mode="single"
+                selected={calendarDate}
+                onSelect={setCalendarDate}
+                className="rounded-md border border-border w-fit"
+              />
+            </section>
+
+            {/* ── Carousel ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Carousel</h2>
+              <Carousel className="w-full max-w-sm">
+                <CarouselContent>
+                  {["Design tokens", "Component API", "Decision records", "Skins & modes", "Validation gates"].map((title, i) => (
+                    <CarouselItem key={i}>
+                      <Card>
+                        <CardContent className="flex aspect-square items-center justify-center p-6">
+                          <div className="text-center space-y-2">
+                            <p className="text-4xl font-bold text-muted-foreground">{i + 1}</p>
+                            <p className="text-sm font-medium">{title}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious />
+                <CarouselNext />
+              </Carousel>
+            </section>
+
+            {/* ── Command ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Command</h2>
+              <Command className="rounded-lg border border-border shadow-sm max-w-sm">
+                <CommandInput placeholder="Search components…" />
+                <CommandList>
+                  <CommandEmpty>No results found.</CommandEmpty>
+                  <CommandGroup heading="Components">
+                    <CommandItem>Button</CommandItem>
+                    <CommandItem>Card</CommandItem>
+                    <CommandItem>Dialog</CommandItem>
+                    <CommandItem>Input</CommandItem>
+                  </CommandGroup>
+                  <CommandSeparator />
+                  <CommandGroup heading="Navigation">
+                    <CommandItem>Menubar</CommandItem>
+                    <CommandItem>Navigation Menu</CommandItem>
+                    <CommandItem>Tabs</CommandItem>
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </section>
+
+            {/* ── Resizable ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Resizable</h2>
+              <ResizablePanelGroup
+                orientation="horizontal"
+                className="max-w-md rounded-lg border border-border"
+              >
+                <ResizablePanel defaultSize={50}>
+                  <div className="flex h-32 items-center justify-center p-4">
+                    <span className="text-sm text-muted-foreground">Left panel</span>
+                  </div>
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel defaultSize={50}>
+                  <div className="flex h-32 items-center justify-center p-4">
+                    <span className="text-sm text-muted-foreground">Right panel</span>
+                  </div>
+                </ResizablePanel>
+              </ResizablePanelGroup>
             </section>
 
           </TabsContent>
