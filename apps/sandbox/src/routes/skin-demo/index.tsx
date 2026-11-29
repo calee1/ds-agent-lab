@@ -874,7 +874,7 @@ export default function SkinDemo() {
                 </div>
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">Toggle group</p>
-                  <ToggleGroup type="single" defaultValue={["center"]}>
+                  <ToggleGroup defaultValue={["center"]}>
                     <ToggleGroupItem value="left" aria-label="Align left" className="text-foreground">Left</ToggleGroupItem>
                     <ToggleGroupItem value="center" aria-label="Align center" className="text-foreground">Center</ToggleGroupItem>
                     <ToggleGroupItem value="right" aria-label="Align right" className="text-foreground">Right</ToggleGroupItem>
