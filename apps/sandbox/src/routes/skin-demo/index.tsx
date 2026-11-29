@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react"
 import {
-  Home, Search, Settings, Bell, Menu, X, ChevronRight, ChevronDown, ChevronLeft,
+  Home, Search, Settings, Bell, Menu, X, ChevronRight, ChevronDown,
   Plus, Pencil, Trash2, Check, User, Mail, Lock, Eye, Download,
-  LogOut, Calendar as CalendarIcon, ArrowRight, ArrowLeft, GripVertical,
+  LogOut, Calendar as CalendarIcon, ArrowRight, ArrowLeft,
 } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -480,7 +480,7 @@ export default function SkinDemo() {
                     <Label>Slider — {sliderValue[0]}%</Label>
                     <Slider
                       value={sliderValue}
-                      onValueChange={setSliderValue}
+                      onValueChange={(v) => setSliderValue(Array.isArray(v) ? [...v] : [v as number])}
                       min={0}
                       max={100}
                       step={1}
@@ -874,7 +874,7 @@ export default function SkinDemo() {
                 </div>
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">Toggle group</p>
-                  <ToggleGroup type="single" defaultValue="center">
+                  <ToggleGroup type="single" defaultValue={["center"]}>
                     <ToggleGroupItem value="left" aria-label="Align left" className="text-foreground">Left</ToggleGroupItem>
                     <ToggleGroupItem value="center" aria-label="Align center" className="text-foreground">Center</ToggleGroupItem>
                     <ToggleGroupItem value="right" aria-label="Align right" className="text-foreground">Right</ToggleGroupItem>
@@ -957,7 +957,7 @@ export default function SkinDemo() {
             <section>
               <h2 className="text-lg font-semibold mb-4">Resizable</h2>
               <ResizablePanelGroup
-                direction="horizontal"
+                orientation="horizontal"
                 className="max-w-md rounded-lg border border-border"
               >
                 <ResizablePanel defaultSize={50}>
