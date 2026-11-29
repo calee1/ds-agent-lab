@@ -64,6 +64,29 @@ const ICONS = {
 const DS_KEYS = Object.keys(DS_COMPONENTS).join(", ")
 const ICON_KEYS = Object.keys(ICONS).join(", ")
 
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props)
+    this.state = { error: null }
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { error }
+  }
+  render() {
+    if (this.state.error) {
+      return React.createElement(
+        "div",
+        { style: { padding: "1.5rem", color: "var(--destructive)", fontFamily: "monospace", fontSize: "0.875rem", whiteSpace: "pre-wrap" } },
+        String(this.state.error)
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function Preview() {
   const containerRef = useRef<HTMLDivElement>(null)
   const reactRootRef = useRef<ReactDOM.Root | null>(null)
@@ -86,8 +109,11 @@ export default function Preview() {
       if (!Component) throw new Error("No default export in generated code")
       reactRootRef.current?.unmount()
       reactRootRef.current = ReactDOM.createRoot(containerRef.current)
-      reactRootRef.current.render(React.createElement(Component))
+      reactRootRef.current.render(
+        React.createElement(ErrorBoundary, null, React.createElement(Component))
+      )
     } catch (err) {
+      console.error("[preview] render error:", err)
       if (containerRef.current) {
         containerRef.current.innerHTML = `<div style="padding:1.5rem;color:var(--destructive);font-family:monospace;font-size:0.875rem;white-space:pre-wrap">${String(err)}</div>`
       }
