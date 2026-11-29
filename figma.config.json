@@ -1,0 +1,11 @@
+{
+  "codeConnect": {
+    "include": ["apps/sandbox/src/figma/**/*.figma.ts"],
+    "importPaths": {
+      "apps/sandbox/src/components/ui/**": "@/components/ui"
+    },
+    "paths": {
+      "@/components/ui": ["apps/sandbox/src/components/ui"]
+    }
+  }
+}
