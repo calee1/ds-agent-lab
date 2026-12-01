@@ -90,6 +90,27 @@ import {
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { AspectRatio } from "@/components/ui/aspect-ratio"
+import {
+  Attachment, AttachmentContent, AttachmentDescription,
+  AttachmentGroup, AttachmentMedia, AttachmentTitle,
+} from "@/components/ui/attachment"
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/components/ui/button-group"
+import {
+  Combobox, ComboboxContent, ComboboxEmpty, ComboboxItem,
+  ComboboxList, ComboboxTrigger, ComboboxValue,
+} from "@/components/ui/combobox"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
+import { Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader } from "@/components/ui/message"
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
+import {
+  ChartContainer, ChartTooltip, ChartTooltipContent,
+} from "@/components/ui/chart"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
+import { FileText, ImageIcon, Search as SearchIcon } from "lucide-react"
 
 // ── Static data ──────────────────────────────────────────────────────────────
 
@@ -106,6 +127,19 @@ const activityRows = [
   { name: "Branded skin", status: "Review", owner: "Jordan", date: "Nov 22" },
   { name: "Accessibility audit", status: "Planned", owner: "Sam", date: "Nov 20" },
 ]
+
+const chartData = [
+  { month: "Jan", components: 12 },
+  { month: "Feb", components: 19 },
+  { month: "Mar", components: 23 },
+  { month: "Apr", components: 29 },
+  { month: "May", components: 34 },
+  { month: "Jun", components: 41 },
+]
+
+const chartConfig = {
+  components: { label: "Components", color: "var(--color-primary)" },
+}
 
 type StatusVariant = "default" | "secondary" | "outline"
 
@@ -379,6 +413,56 @@ export default function SkinDemo() {
               </CardContent>
             </Card>
 
+            {/* ── Aspect ratio ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Aspect ratio</h2>
+              <div className="flex flex-wrap gap-4">
+                <div className="w-48">
+                  <AspectRatio ratio={16 / 9} className="rounded-md border border-border bg-muted">
+                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">16 / 9</div>
+                  </AspectRatio>
+                </div>
+                <div className="w-24">
+                  <AspectRatio ratio={1} className="rounded-md border border-border bg-muted">
+                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">1 / 1</div>
+                  </AspectRatio>
+                </div>
+                <div className="w-32">
+                  <AspectRatio ratio={4 / 3} className="rounded-md border border-border bg-muted">
+                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">4 / 3</div>
+                  </AspectRatio>
+                </div>
+              </div>
+            </section>
+
+            {/* ── Attachment ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Attachment</h2>
+              <AttachmentGroup className="flex flex-wrap gap-3">
+                <Attachment>
+                  <AttachmentMedia><span aria-hidden="true"><FileText className="text-foreground" /></span></AttachmentMedia>
+                  <AttachmentContent>
+                    <AttachmentTitle>design-spec.pdf</AttachmentTitle>
+                    <AttachmentDescription>2.4 MB · PDF</AttachmentDescription>
+                  </AttachmentContent>
+                </Attachment>
+                <Attachment>
+                  <AttachmentMedia><span aria-hidden="true"><ImageIcon className="text-foreground" /></span></AttachmentMedia>
+                  <AttachmentContent>
+                    <AttachmentTitle>hero-banner.png</AttachmentTitle>
+                    <AttachmentDescription>840 KB · PNG</AttachmentDescription>
+                  </AttachmentContent>
+                </Attachment>
+                <Attachment state="idle">
+                  <AttachmentMedia><span aria-hidden="true"><FileText className="text-foreground" /></span></AttachmentMedia>
+                  <AttachmentContent>
+                    <AttachmentTitle>Idle state</AttachmentTitle>
+                    <AttachmentDescription>Dashed border</AttachmentDescription>
+                  </AttachmentContent>
+                </Attachment>
+              </AttachmentGroup>
+            </section>
+
             {/* ── Badges ── */}
             <section>
               <h2 className="text-lg font-semibold mb-4">Badges</h2>
@@ -412,6 +496,23 @@ export default function SkinDemo() {
                       <Button variant="outline" size="sm" type="button">SM</Button>
                       <Button variant="outline" size="default" type="button">Default size</Button>
                       <Button variant="outline" size="lg" type="button">LG</Button>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-2">Button group</p>
+                    <div className="flex flex-wrap gap-4">
+                      <ButtonGroup>
+                        <Button variant="outline" type="button">Left</Button>
+                        <ButtonGroupSeparator />
+                        <Button variant="outline" type="button">Center</Button>
+                        <ButtonGroupSeparator />
+                        <Button variant="outline" type="button">Right</Button>
+                      </ButtonGroup>
+                      <ButtonGroup>
+                        <Button variant="outline" type="button">Bold</Button>
+                        <ButtonGroupText>/</ButtonGroupText>
+                        <Button variant="outline" type="button">Italic</Button>
+                      </ButtonGroup>
                     </div>
                   </div>
                 </CardContent>
@@ -450,6 +551,27 @@ export default function SkinDemo() {
                 <CarouselPrevious />
                 <CarouselNext />
               </Carousel>
+            </section>
+
+            {/* ── Chart ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Chart</h2>
+              <Card className="w-full max-w-sm">
+                <CardHeader>
+                  <CardTitle>Components added</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ChartContainer config={chartConfig} className="h-40 w-full">
+                    <BarChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                      <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Bar dataKey="components" fill="var(--color-primary)" radius={4} />
+                    </BarChart>
+                  </ChartContainer>
+                </CardContent>
+              </Card>
             </section>
 
             {/* ── Command ── */}
@@ -539,6 +661,35 @@ export default function SkinDemo() {
                   <p className="text-sm">Content above the separator</p>
                   <Separator />
                   <p className="text-sm">Content below the separator</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Marker</p>
+                  <div className="space-y-1">
+                    <Marker>
+                      <MarkerIcon><span aria-hidden="true"><Check className="size-3 text-foreground" /></span></MarkerIcon>
+                      <MarkerContent>Shipped DR-0012 primary button rule</MarkerContent>
+                    </Marker>
+                    <Marker variant="separator">
+                      <MarkerContent>Today</MarkerContent>
+                    </Marker>
+                    <Marker>
+                      <MarkerIcon><span aria-hidden="true"><Plus className="size-3 text-foreground" /></span></MarkerIcon>
+                      <MarkerContent>Added skin-demo route</MarkerContent>
+                    </Marker>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Empty state</p>
+                  <Empty className="border border-dashed border-border rounded-xl max-w-xs">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon"><span aria-hidden="true"><Search className="text-foreground" /></span></EmptyMedia>
+                      <EmptyTitle>No results found</EmptyTitle>
+                      <EmptyDescription>Try adjusting your search or filters to find what you're looking for.</EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                      <Button variant="outline" size="sm" type="button">Clear filters</Button>
+                    </EmptyContent>
+                  </Empty>
                 </div>
               </div>
             </section>
@@ -659,6 +810,77 @@ export default function SkinDemo() {
                       className="w-full max-w-xs"
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label>Combobox</Label>
+                    <Combobox>
+                      <ComboboxTrigger className="w-48">
+                        <ComboboxValue placeholder="Pick a fruit…" />
+                      </ComboboxTrigger>
+                      <ComboboxContent>
+                        <ComboboxList>
+                          <ComboboxEmpty>No results.</ComboboxEmpty>
+                          <ComboboxItem value="apple">Apple</ComboboxItem>
+                          <ComboboxItem value="banana">Banana</ComboboxItem>
+                          <ComboboxItem value="cherry">Cherry</ComboboxItem>
+                          <ComboboxItem value="mango">Mango</ComboboxItem>
+                        </ComboboxList>
+                      </ComboboxContent>
+                    </Combobox>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="native-select">Native select</Label>
+                    <NativeSelect id="native-select">
+                      <NativeSelectOptGroup label="Fruits">
+                        <NativeSelectOption value="apple">Apple</NativeSelectOption>
+                        <NativeSelectOption value="banana">Banana</NativeSelectOption>
+                      </NativeSelectOptGroup>
+                      <NativeSelectOptGroup label="Vegetables">
+                        <NativeSelectOption value="carrot">Carrot</NativeSelectOption>
+                        <NativeSelectOption value="broccoli">Broccoli</NativeSelectOption>
+                      </NativeSelectOptGroup>
+                    </NativeSelect>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Input group</Label>
+                    <InputGroup>
+                      <InputGroupAddon><span aria-hidden="true"><SearchIcon className="size-4 text-muted-foreground" /></span></InputGroupAddon>
+                      <InputGroupInput placeholder="Search…" />
+                      <InputGroupButton type="button">Go</InputGroupButton>
+                    </InputGroup>
+                  </div>
+                  <Field>
+                    <FieldLabel>Email (with field wrapper)</FieldLabel>
+                    <Input type="email" placeholder="you@example.com" />
+                    <FieldDescription>We'll never share your email.</FieldDescription>
+                    <FieldError>Please enter a valid email address.</FieldError>
+                  </Field>
+                </CardContent>
+              </Card>
+            </section>
+
+            {/* ── Messaging ── */}
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Messaging</h2>
+              <Card className="max-w-sm">
+                <CardContent className="pt-6 space-y-4">
+                  <MessageGroup>
+                    <Message align="start">
+                      <MessageAvatar>
+                        <Avatar className="size-8"><AvatarFallback className="text-foreground text-xs">AX</AvatarFallback></Avatar>
+                      </MessageAvatar>
+                      <MessageContent>
+                        <MessageHeader><span className="text-xs text-muted-foreground">Alex</span></MessageHeader>
+                        <div className="rounded-xl rounded-tl-none bg-muted px-3 py-2 text-sm">Hey, can you review the token PR?</div>
+                        <MessageFooter><span className="text-xs text-muted-foreground">10:42</span></MessageFooter>
+                      </MessageContent>
+                    </Message>
+                    <Message align="end">
+                      <MessageContent>
+                        <div className="rounded-xl rounded-tr-none bg-primary px-3 py-2 text-sm text-primary-foreground">On it! Looks good so far.</div>
+                        <MessageFooter><span className="text-xs text-muted-foreground">10:44</span></MessageFooter>
+                      </MessageContent>
+                    </Message>
+                  </MessageGroup>
                 </CardContent>
               </Card>
             </section>

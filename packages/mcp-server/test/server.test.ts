@@ -17,9 +17,18 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   return { isError: !!r.isError, data: r.content[0].text }
 }
 
-test("lists all eight tools", async () => {
+test("lists all nine tools", async () => {
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["get_component", "get_pattern", "get_skin", "get_tokens", "list_components", "list_skins", "search_decisions", "validate_code"])
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["get_catalog", "get_component", "get_pattern", "get_skin", "get_tokens", "list_components", "list_skins", "search_decisions", "validate_code"])
+})
+
+test("get_catalog returns a2ui v1.0 catalog with Button and Input", async () => {
+  const c = JSON.parse((await call("get_catalog")).data)
+  assert.equal(c.protocolVersion, "1.0")
+  assert.ok(c.catalogId.startsWith("https://ds-agent-lab.local/catalog/"))
+  assert.ok("Button" in c.components)
+  assert.ok("Input" in c.components)
+  assert.ok("anyComponent" in c.$defs)
 })
 
 test("get_component returns Button variants matching source", async () => {

@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { A2uiPanel } from "./A2uiPanel"
 
 type GenState = "idle" | "loading" | { code: string } | { error: string }
 type Skin = "default" | "branded" | "wireframe"
@@ -73,7 +75,7 @@ export default function HaxDemo() {
       <div className="mx-auto max-w-screen-xl px-4">
 
         <header className="py-4">
-          <Button variant="ghost" render={<a href="/" />}>
+          <Button variant="ghost" nativeButton={false} render={<a href="/" />}>
             <ArrowLeft size={16} />
             Back
           </Button>
@@ -86,11 +88,22 @@ export default function HaxDemo() {
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
                 What do you want to build today?
               </h1>
-              <p className="text-muted-foreground">
+              <p>
                 Describe a UI and the HAX ecosystem will generate, validate and render a live demo.
               </p>
             </section>
 
+            <Tabs defaultValue="tsx">
+              <TabsList variant="line" className="mx-auto">
+                <TabsTrigger value="tsx">TSX (code)</TabsTrigger>
+                <TabsTrigger value="a2ui">a2ui (JSON)</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="a2ui" className="rounded-md pt-6 focus-visible:ring-2 focus-visible:ring-ring">
+                <A2uiPanel />
+              </TabsContent>
+
+              <TabsContent value="tsx" className="space-y-8 rounded-md pt-6 focus-visible:ring-2 focus-visible:ring-ring">
             <section aria-label="Build prompt">
               <div className="space-y-3">
                 <Textarea
@@ -128,7 +141,7 @@ export default function HaxDemo() {
               {state === "idle" && (
                 <Card>
                   <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-                    <span aria-hidden="true" className="text-muted-foreground">
+                    <span aria-hidden="true">
                       <Sparkles size={32} />
                     </span>
                     <p className="text-sm text-muted-foreground">
@@ -141,7 +154,7 @@ export default function HaxDemo() {
               {state === "loading" && (
                 <Card>
                   <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-                    <span aria-hidden="true" className="text-muted-foreground">
+                    <span aria-hidden="true">
                       <Loader2 size={32} className="animate-spin" />
                     </span>
                     <p className="text-sm text-muted-foreground">Generating your UI…</p>
@@ -167,8 +180,7 @@ export default function HaxDemo() {
                       ref={iframeRef}
                       src="/preview"
                       title="Generated UI preview"
-                      className="w-full"
-                      style={{ height: "600px", border: "none", display: "block" }}
+                      className="block h-screen w-full border-0"
                     />
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -200,6 +212,8 @@ export default function HaxDemo() {
                 </div>
               )}
             </section>
+              </TabsContent>
+            </Tabs>
 
           </div>
         </main>
