@@ -94,7 +94,7 @@ export default function HaxDemo() {
             </section>
 
             <Tabs defaultValue="tsx">
-              <TabsList variant="line" className="mx-auto">
+              <TabsList className="mx-auto">
                 <TabsTrigger value="tsx">TSX (code)</TabsTrigger>
                 <TabsTrigger value="a2ui">a2ui (JSON)</TabsTrigger>
               </TabsList>
