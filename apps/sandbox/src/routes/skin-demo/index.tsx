@@ -233,44 +233,24 @@ function SkinSwitcherInline({
   skin: Skin; setSkin: (s: Skin) => void
   mode: Mode; setMode: (m: Mode) => void
 }) {
-  const btn = (active: boolean) => ({
-    padding: "0.2rem 0.5rem",
-    borderRadius: "var(--radius-sm)",
-    border: "1px solid var(--border)",
-    background: active ? "var(--primary)" : "transparent",
-    color: active ? "var(--primary-foreground)" : "var(--foreground)",
-    cursor: "pointer",
-    fontFamily: "inherit",
-    fontSize: "inherit",
-  })
-
-  const sep = (
-    <div style={{ width: "1px", height: "1rem", background: "var(--border)" }} aria-hidden />
+  const option = (label: string, active: boolean, onClick: () => void) => (
+    <Button size="xs" variant={active ? "secondary" : "ghost"} aria-pressed={active} onClick={onClick}>
+      {label}
+    </Button>
   )
+  const sep = <Separator orientation="vertical" className="h-4" />
 
   return (
-    <div
-      style={{
-        display: "flex", gap: "0.25rem", alignItems: "center",
-        background: "var(--card)", border: "1px solid var(--border)",
-        borderRadius: "var(--radius)", padding: "0.375rem 0.625rem",
-        fontSize: "0.75rem", color: "var(--foreground)",
-        flexShrink: 0,
-      }}
-      aria-label="Skin switcher"
-    >
-      {/* Branded group */}
-      <button style={btn(skin === "branded")} onClick={() => setSkin("branded")} aria-pressed={skin === "branded"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">Branded</button>
-      <button style={btn(skin === "branded" && mode === "light")} onClick={() => { setSkin("branded"); setMode("light") }} aria-pressed={skin === "branded" && mode === "light"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">light</button>
-      <button style={btn(skin === "branded" && mode === "dark")} onClick={() => { setSkin("branded"); setMode("dark") }} aria-pressed={skin === "branded" && mode === "dark"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">dark</button>
+    <div role="group" aria-label="Skin switcher" className="flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground">
+      {option("Branded", skin === "branded", () => setSkin("branded"))}
+      {option("light", skin === "branded" && mode === "light", () => { setSkin("branded"); setMode("light") })}
+      {option("dark", skin === "branded" && mode === "dark", () => { setSkin("branded"); setMode("dark") })}
       {sep}
-      {/* Basic group */}
-      <button style={btn(skin === "default")} onClick={() => setSkin("default")} aria-pressed={skin === "default"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">Basic</button>
-      <button style={btn(skin === "default" && mode === "light")} onClick={() => { setSkin("default"); setMode("light") }} aria-pressed={skin === "default" && mode === "light"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">light</button>
-      <button style={btn(skin === "default" && mode === "dark")} onClick={() => { setSkin("default"); setMode("dark") }} aria-pressed={skin === "default" && mode === "dark"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">dark</button>
+      {option("Basic", skin === "default", () => setSkin("default"))}
+      {option("light", skin === "default" && mode === "light", () => { setSkin("default"); setMode("light") })}
+      {option("dark", skin === "default" && mode === "dark", () => { setSkin("default"); setMode("dark") })}
       {sep}
-      {/* Wireframe */}
-      <button style={btn(skin === "wireframe")} onClick={() => setSkin("wireframe")} aria-pressed={skin === "wireframe"} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">Wireframe</button>
+      {option("Wireframe", skin === "wireframe", () => setSkin("wireframe"))}
     </div>
   )
 }
@@ -849,8 +829,8 @@ export default function SkinDemo() {
                     </InputGroup>
                   </div>
                   <Field>
-                    <FieldLabel>Email (with field wrapper)</FieldLabel>
-                    <Input type="email" placeholder="you@example.com" />
+                    <FieldLabel id="demo-field-email-label" htmlFor="demo-field-email">Email (with field wrapper)</FieldLabel>
+                    <Input id="demo-field-email" aria-labelledby="demo-field-email-label" type="email" placeholder="you@example.com" />
                     <FieldDescription>We'll never share your email.</FieldDescription>
                     <FieldError>Please enter a valid email address.</FieldError>
                   </Field>
@@ -1012,7 +992,7 @@ export default function SkinDemo() {
                     <NavigationMenuItem>
                       <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
                       <NavigationMenuContent>
-                        <ul className="grid w-[300px] gap-2 p-4">
+                        <ul className="grid w-72 gap-2 p-4">
                           <li>
                             <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
                               Introduction
