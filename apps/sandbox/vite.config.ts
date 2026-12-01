@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
 import Anthropic from '@anthropic-ai/sdk'
+import { generateA2ui } from './api/_a2ui.ts'
 
 const SYSTEM_PROMPT = `You are a UI builder for the HAX Design System. Generate a single React functional component based on the user's description.
 
@@ -109,6 +110,34 @@ function apiDevPlugin(apiKey: string): Plugin {
           res.end(JSON.stringify({ code }))
         } catch (err) {
           res.statusCode = 500
+          res.end(String(err))
+        }
+      })
+      server.middlewares.use('/api/a2ui', async (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          res.end('Method not allowed')
+          return
+        }
+        if (!apiKey) {
+          res.statusCode = 500
+          res.end('ANTHROPIC_API_KEY not configured')
+          return
+        }
+        try {
+          let body = ''
+          for await (const chunk of req) body += chunk
+          const prompt = (JSON.parse(body) as { prompt?: string }).prompt?.trim()
+          if (!prompt) {
+            res.statusCode = 400
+            res.end('prompt is required')
+            return
+          }
+          const messages = await generateA2ui(apiKey, prompt)
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify({ messages }))
+        } catch (err) {
+          res.statusCode = 502
           res.end(String(err))
         }
       })

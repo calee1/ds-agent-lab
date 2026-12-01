@@ -109,6 +109,24 @@ export function createServer() {
   )
 
   server.registerTool(
+    "get_catalog",
+    {
+      description: "Return the a2ui v1.0 component catalog for this design system. The catalogId is 'https://ds-agent-lab.local/catalog/v1'. Pass this to createSurface when building an a2ui layout, or use it to discover available components and their props.",
+      inputSchema: {},
+    },
+    async () => text(read("catalog.json")),
+  )
+
+  server.resource(
+    "catalog",
+    "a2ui://ds-registry/catalog",
+    { description: "a2ui v1.0 catalog for the ds-agent-lab design system.", mimeType: "application/json" },
+    async (uri) => ({
+      contents: [{ uri: uri.href, mimeType: "application/json", text: fs.readFileSync(path.join(dist, "catalog.json"), "utf8") }],
+    }),
+  )
+
+  server.registerTool(
     "validate_code",
     {
       description: "Run the static design system lint rules on a TSX snippet. Returns violations mapped to decision record ids. Does not run rendered checks; use the validate CLI for those.",

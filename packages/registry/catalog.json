@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ds-agent-lab.local/catalog/v1/catalog.json",
+  "catalogId": "https://ds-agent-lab.local/catalog/v1",
+  "protocolVersion": "1.0",
+  "title": "ds-agent-lab component catalog",
+  "description": "shadcn/ui (Base UI flavor) components available in apps/sandbox. Use catalogId when creating an a2ui surface.",
+  "instructions": "Build pages using only the components defined in this catalog. Apply design decisions from the ds-registry MCP server (`search_decisions`). One `Button` with `variant=\"default\"` per page (DR-0012). Use semantic color tokens, not arbitrary values (DR-0001, DR-0002).",
+  "$defs": {
+    "DynamicString": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "properties": { "@path": { "type": "string" } }, "required": ["@path"], "additionalProperties": false }
+      ]
+    },
+    "anyFunction": { "not": {} },
+    "anyComponent": {
+      "oneOf": [
+        { "$ref": "#/components/Button" },
+        { "$ref": "#/components/Badge" },
+        { "$ref": "#/components/Input" },
+        { "$ref": "#/components/Textarea" },
+        { "$ref": "#/components/Checkbox" },
+        { "$ref": "#/components/Switch" },
+        { "$ref": "#/components/Select" },
+        { "$ref": "#/components/Alert" },
+        { "$ref": "#/components/Card" },
+        { "$ref": "#/components/Tabs" },
+        { "$ref": "#/components/Progress" },
+        { "$ref": "#/components/Separator" },
+        { "$ref": "#/components/Skeleton" },
+        { "$ref": "#/components/Table" }
+      ],
+      "discriminator": { "propertyName": "component" }
+    }
+  },
+  "components": {
+    "Button": {
+      "type": "object",
+      "description": "Clickable control for actions. Use variant='default' for the primary CTA (max one per page, DR-0012). Use 'outline' for secondary/cancel. Icon-only buttons need aria-label (DR-0008).",
+      "properties": {
+        "component": { "const": "Button" },
+        "children": { "$ref": "#/$defs/DynamicString", "description": "Button label text." },
+        "variant": {
+          "type": "string",
+          "enum": ["default", "outline", "secondary", "ghost", "destructive", "link"],
+          "default": "default"
+        },
+        "size": {
+          "type": "string",
+          "enum": ["default", "sm", "lg", "xs", "icon", "icon-sm", "icon-lg", "icon-xs"],
+          "default": "default"
+        },
+        "disabled": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["button", "submit", "reset"], "default": "button" },
+        "aria-label": { "type": "string", "description": "Required when no visible text (icon-only)." }
+      },
+      "required": ["component", "children"]
+    },
+    "Badge": {
+      "type": "object",
+      "description": "Compact status or category label. Not interactive.",
+      "properties": {
+        "component": { "const": "Badge" },
+        "children": { "$ref": "#/$defs/DynamicString" },
+        "variant": {
+          "type": "string",
+          "enum": ["default", "secondary", "outline", "destructive"],
+          "default": "default"
+        }
+      },
+      "required": ["component", "children"]
+    },
+    "Input": {
+      "type": "object",
+      "description": "Single-line text field. Always pair with a Field/Label (DR-0004, DR-0007).",
+      "properties": {
+        "component": { "const": "Input" },
+        "type": {
+          "type": "string",
+          "enum": ["text", "email", "password", "number", "tel", "url", "search", "date"],
+          "default": "text"
+        },
+        "placeholder": { "$ref": "#/$defs/DynamicString" },
+        "value": { "$ref": "#/$defs/DynamicString" },
+        "disabled": { "type": "boolean" },
+        "aria-label": { "type": "string" },
+        "id": { "type": "string" }
+      },
+      "required": ["component"]
+    },
+    "Textarea": {
+      "type": "object",
+      "description": "Multi-line text field. Always pair with a Field/Label (DR-0004, DR-0007).",
+      "properties": {
+        "component": { "const": "Textarea" },
+        "placeholder": { "$ref": "#/$defs/DynamicString" },
+        "value": { "$ref": "#/$defs/DynamicString" },
+        "rows": { "type": "integer", "minimum": 2, "maximum": 20, "default": 4 },
+        "disabled": { "type": "boolean" },
+        "aria-label": { "type": "string" },
+        "id": { "type": "string" }
+      },
+      "required": ["component"]
+    },
+    "Checkbox": {
+      "type": "object",
+      "description": "Boolean toggle. Renders a labeled checkbox. Use Switch for settings/toggles.",
+      "properties": {
+        "component": { "const": "Checkbox" },
+        "label": { "$ref": "#/$defs/DynamicString" },
+        "checked": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "id": { "type": "string" }
+      },
+      "required": ["component", "label"]
+    },
+    "Switch": {
+      "type": "object",
+      "description": "On/off toggle for settings or feature flags. Prefer over Checkbox for binary settings.",
+      "properties": {
+        "component": { "const": "Switch" },
+        "label": { "$ref": "#/$defs/DynamicString" },
+        "checked": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "id": { "type": "string" }
+      },
+      "required": ["component", "label"]
+    },
+    "Select": {
+      "type": "object",
+      "description": "Dropdown for choosing one option from a list. For 2–4 mutually exclusive options consider RadioGroup instead.",
+      "properties": {
+        "component": { "const": "Select" },
+        "placeholder": { "$ref": "#/$defs/DynamicString" },
+        "value": { "$ref": "#/$defs/DynamicString" },
+        "disabled": { "type": "boolean" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "string" },
+              "label": { "$ref": "#/$defs/DynamicString" }
+            },
+            "required": ["value", "label"]
+          }
+        },
+        "aria-label": { "type": "string" }
+      },
+      "required": ["component", "options"]
+    },
+    "Alert": {
+      "type": "object",
+      "description": "Inline contextual message: info, success, warning, or error. Not a toast.",
+      "properties": {
+        "component": { "const": "Alert" },
+        "variant": {
+          "type": "string",
+          "enum": ["default", "destructive"],
+          "default": "default"
+        },
+        "title": { "$ref": "#/$defs/DynamicString" },
+        "description": { "$ref": "#/$defs/DynamicString" }
+      },
+      "required": ["component", "title"]
+    },
+    "Card": {
+      "type": "object",
+      "description": "Surface container with optional header, description, and footer area.",
+      "properties": {
+        "component": { "const": "Card" },
+        "title": { "$ref": "#/$defs/DynamicString" },
+        "description": { "$ref": "#/$defs/DynamicString" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/anyComponent" },
+          "description": "Components rendered in the card body."
+        }
+      },
+      "required": ["component"]
+    },
+    "Tabs": {
+      "type": "object",
+      "description": "Tabbed navigation. Each tab has a value, label, and content.",
+      "properties": {
+        "component": { "const": "Tabs" },
+        "value": { "type": "string", "description": "Active tab value." },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "string" },
+              "label": { "$ref": "#/$defs/DynamicString" },
+              "children": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/anyComponent" }
+              }
+            },
+            "required": ["value", "label"]
+          },
+          "minItems": 2
+        }
+      },
+      "required": ["component", "tabs"]
+    },
+    "Progress": {
+      "type": "object",
+      "description": "Horizontal progress bar. value is 0–100.",
+      "properties": {
+        "component": { "const": "Progress" },
+        "value": { "type": "number", "minimum": 0, "maximum": 100 },
+        "aria-label": { "type": "string" }
+      },
+      "required": ["component", "value"]
+    },
+    "Separator": {
+      "type": "object",
+      "description": "Visual divider between sections.",
+      "properties": {
+        "component": { "const": "Separator" },
+        "orientation": {
+          "type": "string",
+          "enum": ["horizontal", "vertical"],
+          "default": "horizontal"
+        }
+      },
+      "required": ["component"]
+    },
+    "Skeleton": {
+      "type": "object",
+      "description": "Loading placeholder that matches the shape of the content it replaces.",
+      "properties": {
+        "component": { "const": "Skeleton" },
+        "width": { "type": "string", "description": "CSS width, e.g. '100%' or '8rem'." },
+        "height": { "type": "string", "description": "CSS height, e.g. '1rem'." }
+      },
+      "required": ["component"]
+    },
+    "Table": {
+      "type": "object",
+      "description": "Data table. columns defines headers; rows is an array of objects keyed by column id.",
+      "properties": {
+        "component": { "const": "Table" },
+        "caption": { "$ref": "#/$defs/DynamicString" },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "header": { "$ref": "#/$defs/DynamicString" }
+            },
+            "required": ["id", "header"]
+          }
+        },
+        "rows": {
+          "oneOf": [
+            { "type": "array", "items": { "type": "object" } },
+            { "type": "object", "properties": { "@path": { "type": "string" } }, "required": ["@path"] }
+          ],
+          "description": "Array of row objects, or a data-binding path to an array."
+        }
+      },
+      "required": ["component", "columns"]
+    }
+  }
+}

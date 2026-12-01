@@ -220,6 +220,7 @@ const files: Record<string, unknown> = {
   "patterns.json": patterns,
   "skins.json": skins,
   "components.json": components,
+  "catalog.json": JSON.parse(fs.readFileSync(path.join(root, "catalog.json"), "utf8")),
   ...Object.fromEntries(components.map((c) => [`components/${c.slug}.json`, c])),
 }
 
