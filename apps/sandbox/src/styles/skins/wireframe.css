@@ -45,15 +45,19 @@
     --sidebar-ring: oklch(0.5 0 0);
 }
 
-/* Suppress shadows in wireframe — but allow focus-visible rings (implemented as box-shadow) */
-[data-skin="wireframe"] *:not(:focus-visible) {
-    box-shadow: none !important;
-}
+/* @scope stops at a nested element with a different skin, so these rules don't
+   leak into a preview of another skin placed inside a wireframe page. */
+@scope ([data-skin="wireframe"]) to ([data-skin]:not([data-skin="wireframe"])) {
+    /* Suppress shadows in wireframe — but allow focus-visible rings (implemented as box-shadow) */
+    *:not(:focus-visible) {
+        box-shadow: none !important;
+    }
 
-/* Dashed border treatment on cards and panels */
-[data-skin="wireframe"] [data-slot="card"],
-[data-skin="wireframe"] [data-slot="popover"],
-[data-skin="wireframe"] [data-slot="dialog-content"],
-[data-skin="wireframe"] [data-slot="sheet-content"] {
-    border-style: dashed;
+    /* Dashed border treatment on cards and panels */
+    [data-slot="card"],
+    [data-slot="popover"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"] {
+        border-style: dashed;
+    }
 }

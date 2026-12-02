@@ -37,6 +37,14 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Font, in its own block: the registry build reads every --var in the first block
+   of this file as a color token. Set explicitly so a default-skin element nested inside
+   another skin (e.g. a preview on the branded hax-demo page) doesn't inherit its font. */
+[data-skin="default"] {
+    --font-sans: 'Geist Variable', sans-serif;
+    font-family: 'Geist Variable', sans-serif;
+}
+
 .dark,
 [data-skin="default"].dark {
     --background: oklch(0.145 0 0);

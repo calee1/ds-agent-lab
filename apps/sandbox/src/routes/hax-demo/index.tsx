@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SkinSwitcher, type Mode, type Skin } from "@/components/skin-switcher"
 import { A2uiPanel } from "./A2uiPanel"
 
 type ErrorCode =
@@ -111,8 +112,6 @@ function ErrorAlert({
     </Alert>
   )
 }
-type Skin = "default" | "branded" | "wireframe"
-type Mode = "light" | "dark"
 
 export default function HaxDemo() {
   useEffect(() => {
@@ -335,31 +334,14 @@ export default function HaxDemo() {
                       className="block h-screen w-full border-0"
                     />
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1">
-                      {(["default", "branded", "wireframe"] as const).map((s) => (
-                        <Button
-                          key={s}
-                          variant={previewSkin === s ? "secondary" : "ghost"}
-                          size="sm"
-                          onClick={() => setPreviewSkin(s)}
-                        >
-                          {s.charAt(0).toUpperCase() + s.slice(1)}
-                        </Button>
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {(["light", "dark"] as const).map((m) => (
-                        <Button
-                          key={m}
-                          variant={previewMode === m ? "secondary" : "ghost"}
-                          size="sm"
-                          onClick={() => setPreviewMode(m)}
-                        >
-                          {m.charAt(0).toUpperCase() + m.slice(1)}
-                        </Button>
-                      ))}
-                    </div>
+                  <div className="mt-3 flex">
+                    <SkinSwitcher
+                      label="Preview skin"
+                      skin={previewSkin}
+                      setSkin={setPreviewSkin}
+                      mode={previewMode}
+                      setMode={setPreviewMode}
+                    />
                   </div>
                 </div>
               )}
