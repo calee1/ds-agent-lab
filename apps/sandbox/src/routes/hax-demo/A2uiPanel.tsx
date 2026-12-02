@@ -6,12 +6,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { CodeBlock, CodeBlockContent } from "@/components/ui/code-block"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { SkinSwitcher, type Mode, type Skin } from "@/components/skin-switcher"
 import { A2uiRenderer } from "@/lib/a2ui/Renderer"
 import type { A2uiAction, A2uiMessage, Catalog } from "@/lib/a2ui/types"
 import { parseSurface } from "@/lib/a2ui/validate"
 
-type Skin = "default" | "branded" | "wireframe"
-type Mode = "light" | "dark"
 type GenState = "idle" | "loading" | { messages: A2uiMessage[] } | { error: string }
 
 const EXAMPLES = [
@@ -144,21 +143,8 @@ export function A2uiPanel() {
                 <div data-skin={skin} className={`rounded-lg border border-border bg-background p-4 text-foreground ${mode === "dark" ? "dark" : ""}`}>
                   {parsed.surface && <A2uiRenderer surface={parsed.surface} onAction={(a) => setActions((prev) => [a, ...prev])} />}
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-1">
-                    {(["default", "branded", "wireframe"] as const).map((s) => (
-                      <Button key={s} variant={skin === s ? "secondary" : "ghost"} size="sm" onClick={() => setSkin(s)}>
-                        {s.charAt(0).toUpperCase() + s.slice(1)}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {(["light", "dark"] as const).map((m) => (
-                      <Button key={m} variant={mode === m ? "secondary" : "ghost"} size="sm" onClick={() => setMode(m)}>
-                        {m.charAt(0).toUpperCase() + m.slice(1)}
-                      </Button>
-                    ))}
-                  </div>
+                <div className="flex">
+                  <SkinSwitcher label="Preview skin" skin={skin} setSkin={setSkin} mode={mode} setMode={setMode} />
                 </div>
               </TabsContent>
 

@@ -47,20 +47,24 @@
     --sidebar-ring:         oklch(0.37  0.16  185);
 }
 
-/* Elevations — layered shadows with a subtle teal tint */
-[data-skin="branded"] [data-slot="card"] {
-    box-shadow:
-        0 1px 3px  oklch(0.52 0.16 185 / 10%),
-        0 4px 16px oklch(0.52 0.16 185 / 8%);
-}
+/* Elevations — layered shadows with a subtle teal tint.
+   @scope stops at a nested element with a different skin (e.g. a preview on the
+   branded hax-demo page), so these shadows don't leak into it. */
+@scope ([data-skin="branded"]) to ([data-skin]:not([data-skin="branded"])) {
+    [data-slot="card"] {
+        box-shadow:
+            0 1px 3px  oklch(0.52 0.16 185 / 10%),
+            0 4px 16px oklch(0.52 0.16 185 / 8%);
+    }
 
-[data-skin="branded"] [data-slot="popover"],
-[data-skin="branded"] [data-slot="dialog-content"],
-[data-skin="branded"] [data-slot="sheet-content"],
-[data-skin="branded"] [data-slot="drawer-content"] {
-    box-shadow:
-        0 4px 12px  oklch(0 0 0 / 10%),
-        0 16px 48px oklch(0 0 0 / 12%);
+    [data-slot="popover"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"] {
+        box-shadow:
+            0 4px 12px  oklch(0 0 0 / 10%),
+            0 16px 48px oklch(0 0 0 / 12%);
+    }
 }
 
 /* ── Dark mode ───────────────────────────────────────────────────── */
@@ -100,17 +104,19 @@
     --sidebar-ring:         oklch(0.68  0.16  180);
 }
 
-[data-skin="branded"].dark [data-slot="card"] {
-    box-shadow:
-        0 1px 3px  oklch(0 0 0 / 30%),
-        0 4px 20px oklch(0 0 0 / 25%);
-}
+@scope ([data-skin="branded"].dark) to ([data-skin]:not([data-skin="branded"])) {
+    [data-slot="card"] {
+        box-shadow:
+            0 1px 3px  oklch(0 0 0 / 30%),
+            0 4px 20px oklch(0 0 0 / 25%);
+    }
 
-[data-skin="branded"].dark [data-slot="popover"],
-[data-skin="branded"].dark [data-slot="dialog-content"],
-[data-skin="branded"].dark [data-slot="sheet-content"],
-[data-skin="branded"].dark [data-slot="drawer-content"] {
-    box-shadow:
-        0 4px 16px  oklch(0 0 0 / 40%),
-        0 20px 60px oklch(0 0 0 / 35%);
+    [data-slot="popover"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"] {
+        box-shadow:
+            0 4px 16px  oklch(0 0 0 / 40%),
+            0 20px 60px oklch(0 0 0 / 35%);
+    }
 }

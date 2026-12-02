@@ -46,6 +46,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import { SkinSwitcher, SKIN_FONTS, type Mode, type Skin } from "@/components/skin-switcher"
 import {
   Sheet, SheetClose, SheetContent, SheetDescription,
   SheetFooter, SheetHeader, SheetTitle, SheetTrigger,
@@ -220,48 +221,6 @@ const ICONS = [
   { Icon: ArrowRight,   name: "ArrowRight" },
 ] as const
 
-// ── Types ────────────────────────────────────────────────────────────────────
-
-type Skin = "default" | "branded" | "wireframe"
-
-// Typeface each skin applies (see src/styles/skins/*.css and foundations.css)
-const SKIN_FONTS: Record<Skin, string> = {
-  default: "Geist Variable",
-  branded: "Nunito Variable",
-  wireframe: "Patrick Hand",
-}
-type Mode = "light" | "dark"
-
-// ── Inline skin switcher ──────────────────────────────────────────────────────
-
-function SkinSwitcherInline({
-  skin, setSkin, mode, setMode,
-}: {
-  skin: Skin; setSkin: (s: Skin) => void
-  mode: Mode; setMode: (m: Mode) => void
-}) {
-  const option = (label: string, active: boolean, onClick: () => void) => (
-    <Button size="xs" variant={active ? "secondary" : "ghost"} aria-pressed={active} onClick={onClick}>
-      {label}
-    </Button>
-  )
-  const sep = <Separator orientation="vertical" className="h-4" />
-
-  return (
-    <div role="group" aria-label="Skin switcher" className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground">
-      {option("Branded", skin === "branded", () => setSkin("branded"))}
-      {option("light", skin === "branded" && mode === "light", () => { setSkin("branded"); setMode("light") })}
-      {option("dark", skin === "branded" && mode === "dark", () => { setSkin("branded"); setMode("dark") })}
-      {sep}
-      {option("Basic", skin === "default", () => setSkin("default"))}
-      {option("light", skin === "default" && mode === "light", () => { setSkin("default"); setMode("light") })}
-      {option("dark", skin === "default" && mode === "dark", () => { setSkin("default"); setMode("dark") })}
-      {sep}
-      {option("Wireframe", skin === "wireframe", () => setSkin("wireframe"))}
-    </div>
-  )
-}
-
 // ── Page component ───────────────────────────────────────────────────────────
 
 export default function SkinDemo() {
@@ -316,7 +275,7 @@ export default function SkinDemo() {
               </Button>
               <h1 className="text-2xl font-bold tracking-tight">HAX Design System — Skins</h1>
             </div>
-            <SkinSwitcherInline skin={skin} setSkin={setSkin} mode={mode} setMode={setMode} />
+            <SkinSwitcher skin={skin} setSkin={setSkin} mode={mode} setMode={setMode} />
           </div>
           <p className="text-sm text-muted-foreground max-w-2xl">
             Use the skin switcher to toggle between skins. Each skin changes the visual character
