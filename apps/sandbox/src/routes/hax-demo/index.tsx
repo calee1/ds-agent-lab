@@ -84,27 +84,29 @@ function ErrorAlert({
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="space-y-3">
         <p>{hint}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {onRetry && (
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              <span aria-hidden="true"><RefreshCw size={14} /></span>
-              {retryLabel}
-            </Button>
-          )}
-          {details && (
-            <Collapsible>
+        <Collapsible className="w-full space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {onRetry && (
+              <Button variant="outline" size="sm" onClick={onRetry}>
+                <span aria-hidden="true"><RefreshCw size={14} /></span>
+                {retryLabel}
+              </Button>
+            )}
+            {details && (
               <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
                 Technical details
                 <span aria-hidden="true"><ChevronDown size={14} /></span>
               </CollapsibleTrigger>
-              <CollapsibleContent>
-                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs text-foreground">
-                  {code ? `[${code}] ` : ""}{details}
-                </pre>
-              </CollapsibleContent>
-            </Collapsible>
+            )}
+          </div>
+          {details && (
+            <CollapsibleContent>
+              <pre className="max-h-48 w-full overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs text-foreground">
+                {code ? `[${code}] ` : ""}{details}
+              </pre>
+            </CollapsibleContent>
           )}
-        </div>
+        </Collapsible>
       </AlertDescription>
     </Alert>
   )
