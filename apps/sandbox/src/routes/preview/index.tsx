@@ -61,6 +61,15 @@ const ICONS = {
   Filter, RefreshCw, ExternalLink, LogOut, MessageCircle, Send, Share2,
 }
 
+type PreviewErrorStage = "compile" | "runtime" | "load"
+
+// Set by ErrorBoundary so a crash in the first render isn't followed by a "rendered" success message
+let renderFailed = false
+
+function reportToParent(msg: { type: "preview-error"; stage: PreviewErrorStage; message: string } | { type: "preview-rendered" }) {
+  window.parent.postMessage(msg, "*")
+}
+
 const DS_KEYS = Object.keys(DS_COMPONENTS).join(", ")
 const ICON_KEYS = Object.keys(ICONS).join(", ")
 
@@ -74,6 +83,10 @@ class ErrorBoundary extends React.Component<
   }
   static getDerivedStateFromError(error: Error) {
     return { error }
+  }
+  componentDidCatch(error: Error) {
+    renderFailed = true
+    reportToParent({ type: "preview-error", stage: "runtime", message: String(error) })
   }
   render() {
     if (this.state.error) {
@@ -108,12 +121,18 @@ export default function Preview() {
       const Component = moduleObj.exports.default
       if (!Component) throw new Error("No default export in generated code")
       reactRootRef.current?.unmount()
+      renderFailed = false
       reactRootRef.current = ReactDOM.createRoot(containerRef.current)
       reactRootRef.current.render(
         React.createElement(ErrorBoundary, null, React.createElement(Component))
       )
+      // Runtime errors during first render arrive via componentDidCatch; report success after paint
+      requestAnimationFrame(() => {
+        if (!renderFailed) reportToParent({ type: "preview-rendered" })
+      })
     } catch (err) {
       console.error("[preview] render error:", err)
+      reportToParent({ type: "preview-error", stage: "compile", message: String(err) })
       if (containerRef.current) {
         containerRef.current.innerHTML = `<div style="padding:1.5rem;color:var(--destructive);font-family:monospace;font-size:0.875rem;white-space:pre-wrap">${String(err)}</div>`
       }
@@ -128,6 +147,8 @@ export default function Preview() {
     script.src = "https://unpkg.com/@babel/standalone@7.26.0/babel.min.js"
     script.async = true
     script.onload = () => setBabelLoaded(true)
+    script.onerror = () =>
+      reportToParent({ type: "preview-error", stage: "load", message: `Could not load the code compiler from ${script.src}` })
     document.head.appendChild(script)
 
     function handleMessage(event: MessageEvent) {

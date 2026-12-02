@@ -134,7 +134,7 @@ export function A2uiPanel() {
             )}
 
             <Tabs defaultValue="rendered">
-              <TabsList variant="line">
+              <TabsList>
                 <TabsTrigger value="rendered">Rendered</TabsTrigger>
                 <TabsTrigger value="json">JSON messages</TabsTrigger>
                 <TabsTrigger value="actions">Actions ({actions.length})</TabsTrigger>
