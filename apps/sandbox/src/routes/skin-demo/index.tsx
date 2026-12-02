@@ -68,7 +68,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel"
 import {
   Command, CommandInput, CommandList, CommandEmpty,
-  CommandGroup, CommandItem, CommandSeparator,
+  CommandGroup, CommandItem,
 } from "@/components/ui/command"
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem,
@@ -241,7 +241,7 @@ function SkinSwitcherInline({
   const sep = <Separator orientation="vertical" className="h-4" />
 
   return (
-    <div role="group" aria-label="Skin switcher" className="flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground">
+    <div role="group" aria-label="Skin switcher" className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground">
       {option("Branded", skin === "branded", () => setSkin("branded"))}
       {option("light", skin === "branded" && mode === "light", () => { setSkin("branded"); setMode("light") })}
       {option("dark", skin === "branded" && mode === "dark", () => { setSkin("branded"); setMode("dark") })}
@@ -303,7 +303,7 @@ export default function SkinDemo() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" render={<a href="/" />}>
+              <Button variant="ghost" nativeButton={false} render={<a href="/" />}>
                 <ArrowLeft size={16} />
                 Back
               </Button>
@@ -326,7 +326,7 @@ export default function SkinDemo() {
           </TabsList>
 
           {/* ── Components tab ── */}
-          <TabsContent value="components" className="mt-6 space-y-10">
+          <TabsContent value="components" className="mt-6 space-y-10 rounded-md focus-visible:ring-2 focus-visible:ring-ring">
 
             {/* Stats row */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -399,17 +399,17 @@ export default function SkinDemo() {
               <div className="flex flex-wrap gap-4">
                 <div className="w-48">
                   <AspectRatio ratio={16 / 9} className="rounded-md border border-border bg-muted">
-                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">16 / 9</div>
+                    <div className="flex h-full items-center justify-center text-xs text-foreground">16 / 9</div>
                   </AspectRatio>
                 </div>
                 <div className="w-24">
                   <AspectRatio ratio={1} className="rounded-md border border-border bg-muted">
-                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">1 / 1</div>
+                    <div className="flex h-full items-center justify-center text-xs text-foreground">1 / 1</div>
                   </AspectRatio>
                 </div>
                 <div className="w-32">
                   <AspectRatio ratio={4 / 3} className="rounded-md border border-border bg-muted">
-                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">4 / 3</div>
+                    <div className="flex h-full items-center justify-center text-xs text-foreground">4 / 3</div>
                   </AspectRatio>
                 </div>
               </div>
@@ -513,7 +513,7 @@ export default function SkinDemo() {
             {/* ── Carousel ── */}
             <section>
               <h2 className="text-lg font-semibold mb-4">Carousel</h2>
-              <Carousel className="w-full max-w-sm">
+              <Carousel className="mx-12 max-w-sm">
                 <CarouselContent>
                   {["Design tokens", "Component API", "Decision records", "Skins & modes", "Validation gates"].map((title, i) => (
                     <CarouselItem key={i}>
@@ -567,7 +567,6 @@ export default function SkinDemo() {
                     <CommandItem>Dialog</CommandItem>
                     <CommandItem>Input</CommandItem>
                   </CommandGroup>
-                  <CommandSeparator />
                   <CommandGroup heading="Navigation">
                     <CommandItem>Menubar</CommandItem>
                     <CommandItem>Navigation Menu</CommandItem>
@@ -780,20 +779,21 @@ export default function SkinDemo() {
                     </InputOTP>
                   </div>
                   <div className="space-y-2">
-                    <Label>Slider — {sliderValue[0]}%</Label>
+                    <Label id="demo-slider-label">Slider — {sliderValue[0]}%</Label>
                     <Slider
                       value={sliderValue}
                       onValueChange={(v) => setSliderValue(Array.isArray(v) ? [...v] : [v as number])}
                       min={0}
                       max={100}
                       step={1}
+                      aria-labelledby="demo-slider-label"
                       className="w-full max-w-xs"
                     />
                   </div>
                   <div className="space-y-2">
                     <Label>Combobox</Label>
                     <Combobox>
-                      <ComboboxTrigger className="w-48">
+                      <ComboboxTrigger className="w-48" aria-label="Fruit">
                         <ComboboxValue placeholder="Pick a fruit…" />
                       </ComboboxTrigger>
                       <ComboboxContent>
@@ -1185,7 +1185,7 @@ export default function SkinDemo() {
           </TabsContent>
 
           {/* ── Foundations tab ── */}
-          <TabsContent value="foundations" className="mt-6 space-y-10">
+          <TabsContent value="foundations" className="mt-6 space-y-10 rounded-md focus-visible:ring-2 focus-visible:ring-ring">
 
             {/* Typography */}
             <section>
