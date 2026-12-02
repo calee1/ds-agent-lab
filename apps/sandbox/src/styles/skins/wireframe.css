@@ -4,7 +4,9 @@
     /* Square corners */
     --radius: 0rem;
 
-    /* Hand-drawn feel — set directly because @theme inline bakes font-sans at build time */
+    /* Hand-drawn feel. Set both: font-family for body text, --font-sans so `font-heading`
+       elements (card, dialog, sheet titles etc.) follow the skin too. */
+    --font-sans: 'Patrick Hand', cursive;
     font-family: 'Patrick Hand', cursive;
 
     /* Light mode — greyscale palette */

@@ -4,8 +4,12 @@
     /* More rounded than default (0.625rem) */
     --radius: 1rem;
 
-    /* Override font — set directly because @theme inline bakes font-sans at build time */
-    font-family: 'Lato', sans-serif;
+    /* Font: Nunito. Two parts, because @theme inline bakes `font-sans` into utility classes
+       but leaves `font-heading` (var(--font-sans)) live:
+       - font-family restyles body text and anything inheriting it
+       - --font-sans restyles `font-heading` elements (card, dialog, sheet titles etc.) */
+    --font-sans: 'Nunito Variable', sans-serif;
+    font-family: 'Nunito Variable', sans-serif;
 
     /* ── Light mode ──────────────────────────────────────────────── */
     --background:           oklch(0.97  0.012 193);

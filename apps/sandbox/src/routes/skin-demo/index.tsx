@@ -223,6 +223,13 @@ const ICONS = [
 // ── Types ────────────────────────────────────────────────────────────────────
 
 type Skin = "default" | "branded" | "wireframe"
+
+// Typeface each skin applies (see src/styles/skins/*.css and foundations.css)
+const SKIN_FONTS: Record<Skin, string> = {
+  default: "Geist Variable",
+  branded: "Nunito Variable",
+  wireframe: "Patrick Hand",
+}
 type Mode = "light" | "dark"
 
 // ── Inline skin switcher ──────────────────────────────────────────────────────
@@ -1189,7 +1196,10 @@ export default function SkinDemo() {
 
             {/* Typography */}
             <section>
-              <h2 className="text-lg font-semibold mb-4">Typography</h2>
+              <h2 className="text-lg font-semibold mb-1">Typography</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Typeface: <span className="font-medium text-foreground">{SKIN_FONTS[skin]}</span>. It changes with the active skin.
+              </p>
               <Card className="overflow-hidden">
                 <CardContent className="p-0">
                   <div className="divide-y divide-border">
