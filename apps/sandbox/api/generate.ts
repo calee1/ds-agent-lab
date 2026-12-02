@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk"
-import { classifyError, extractCode, generateError } from "./_generate-errors"
+import { classifyError, extractCode, generateError } from "./_generate-errors.ts"
 
 const SYSTEM_PROMPT = `You are a UI builder for the HAX Design System. Generate a single React functional component based on the user's description.
 
