@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk"
+import { classifyError, extractCode, generateError } from "./_generate-errors"
 
 const SYSTEM_PROMPT = `You are a UI builder for the HAX Design System. Generate a single React functional component based on the user's description.
 
@@ -61,40 +62,48 @@ DESIGN RULES:
 
 OUTPUT: Return ONLY the component code — no markdown fences, no explanations, no comments.`
 
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  })
+}
+
 export async function POST(req: Request): Promise<Response> {
   let prompt: string
   try {
     const body = await req.json() as { prompt?: string }
     prompt = body.prompt?.trim() ?? ""
   } catch {
-    return new Response("Invalid JSON body", { status: 400 })
+    const e = generateError("bad_request", "Invalid JSON body")
+    return json(e.status, e.body)
   }
 
   if (!prompt) {
-    return new Response("prompt is required", { status: 400 })
+    const e = generateError("bad_request", "prompt is required")
+    return json(e.status, e.body)
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) {
-    return new Response("ANTHROPIC_API_KEY not configured", { status: 500 })
+    const e = generateError("config", "ANTHROPIC_API_KEY not configured")
+    return json(e.status, e.body)
   }
 
-  const client = new Anthropic({ apiKey })
-
-  const message = await client.messages.create({
-    model: "claude-haiku-5-5",
-    max_tokens: 4096,
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: prompt }],
-  })
-
-  const rawText = (message.content[0] as { type: "text"; text: string }).text.trim()
-
-  // Strip markdown code fences if Claude wrapped the response despite instructions
-  const fenceMatch = rawText.match(/^```(?:tsx?|jsx?)?\n?([\s\S]+?)\n?```$/m)
-  const code = fenceMatch ? fenceMatch[1].trim() : rawText
-
-  return new Response(JSON.stringify({ code }), {
-    headers: { "Content-Type": "application/json" },
-  })
+  try {
+    // Stay under Vercel's 30s maxDuration so we return JSON rather than a platform 504 page
+    const client = new Anthropic({ apiKey, timeout: 25_000, maxRetries: 1 })
+    const message = await client.messages.create({
+      model: "claude-haiku-5-5",
+      max_tokens: 4096,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: prompt }],
+    })
+    const result = extractCode(message)
+    if ("code" in result) return json(200, result)
+    return json(result.status, result.body)
+  } catch (err) {
+    const e = classifyError(err)
+    return json(e.status, e.body)
+  }
 }

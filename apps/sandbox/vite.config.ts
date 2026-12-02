@@ -5,6 +5,7 @@ import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
 import Anthropic from '@anthropic-ai/sdk'
 import { generateA2ui } from './api/_a2ui.ts'
+import { classifyError, extractCode, generateError } from './api/_generate-errors.ts'
 
 const SYSTEM_PROMPT = `You are a UI builder for the HAX Design System. Generate a single React functional component based on the user's description.
 
@@ -73,44 +74,53 @@ function apiDevPlugin(apiKey: string): Plugin {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/api/generate', async (req, res) => {
+        const send = (status: number, body: unknown) => {
+          res.statusCode = status
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify(body))
+        }
         if (req.method !== 'POST') {
-          res.statusCode = 405
-          res.end('Method not allowed')
+          send(405, generateError('bad_request', 'Method not allowed').body)
           return
         }
+        if (!apiKey) {
+          const e = generateError('config', 'ANTHROPIC_API_KEY not configured')
+          send(e.status, e.body)
+          return
+        }
+        let prompt: string
         try {
-          if (!apiKey) {
-            res.statusCode = 500
-            res.end('ANTHROPIC_API_KEY not configured')
-            return
-          }
           const body = await new Promise<string>((resolve, reject) => {
             let data = ''
             req.on('data', (chunk: string | Buffer) => { data += chunk })
             req.on('end', () => resolve(data))
             req.on('error', reject)
           })
-          const { prompt } = JSON.parse(body) as { prompt?: string }
-          if (!prompt?.trim()) {
-            res.statusCode = 400
-            res.end('prompt is required')
-            return
-          }
-          const client = new Anthropic({ apiKey })
+          prompt = ((JSON.parse(body) as { prompt?: string }).prompt ?? '').trim()
+        } catch {
+          const e = generateError('bad_request', 'Invalid JSON body')
+          send(e.status, e.body)
+          return
+        }
+        if (!prompt) {
+          const e = generateError('bad_request', 'prompt is required')
+          send(e.status, e.body)
+          return
+        }
+        try {
+          const client = new Anthropic({ apiKey, timeout: 25_000, maxRetries: 1 })
           const message = await client.messages.create({
             model: 'claude-haiku-5-5',
             max_tokens: 4096,
             system: SYSTEM_PROMPT,
-            messages: [{ role: 'user', content: prompt.trim() }],
+            messages: [{ role: 'user', content: prompt }],
           })
-          const rawText = (message.content[0] as { type: 'text'; text: string }).text.trim()
-          const fenceMatch = rawText.match(/^```(?:tsx?|jsx?)?\n?([\s\S]+?)\n?```$/m)
-          const code = fenceMatch ? fenceMatch[1].trim() : rawText
-          res.setHeader('content-type', 'application/json')
-          res.end(JSON.stringify({ code }))
+          const result = extractCode(message)
+          if ('code' in result) send(200, result)
+          else send(result.status, result.body)
         } catch (err) {
-          res.statusCode = 500
-          res.end(String(err))
+          const e = classifyError(err)
+          send(e.status, e.body)
         }
       })
       server.middlewares.use('/api/a2ui', async (req, res) => {
