@@ -36,14 +36,24 @@ function parseMessages(text: string): A2uiMessage[] {
 }
 
 const MAX_ATTEMPTS = 2
+// vercel.json gives api/a2ui.ts 60s. Keep a margin so we always answer before the platform kills us.
+const TOTAL_BUDGET_MS = 50_000
+// Only start a second (repair) call if the first finished within this; otherwise return what we have.
+const REPAIR_CUTOFF_MS = 20_000
 
 export async function generateA2ui(apiKey: string, prompt: string): Promise<A2uiMessage[]> {
-  const client = new Anthropic({ apiKey })
+  const started = Date.now()
+  const client = new Anthropic({ apiKey, maxRetries: 0 })
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }]
   let lastValid: A2uiMessage[] | null = null
   let lastError: unknown = null
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const res = await client.messages.create({ model: "claude-haiku-5-5", max_tokens: 4096, system: SYSTEM_PROMPT, messages })
+    const elapsed = Date.now() - started
+    if (attempt > 0 && elapsed > REPAIR_CUTOFF_MS) break
+    const res = await client.messages.create(
+      { model: "claude-haiku-5-5", max_tokens: 4096, system: SYSTEM_PROMPT, messages },
+      { timeout: TOTAL_BUDGET_MS - elapsed },
+    )
     const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim()
     let parsed: A2uiMessage[]
     try {
