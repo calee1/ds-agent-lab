@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react"
-import { Sparkles, ArrowLeft, Loader2, AlertCircle, RefreshCw, ChevronDown } from "lucide-react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
+import { Sparkles, ArrowLeft, Loader2, AlertCircle, RefreshCw, ChevronDown, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SkinSwitcher, type Mode, type Skin } from "@/components/skin-switcher"
-import { A2uiPanel } from "./A2uiPanel"
+
+const A2uiChatDialog = lazy(() => import("./A2uiChatDialog"))
 
 type ErrorCode =
   | "bad_request" | "config" | "rate_limited" | "overloaded" | "timeout"
@@ -120,6 +120,9 @@ export default function HaxDemo() {
     return () => document.documentElement.setAttribute("data-skin", prev)
   }, [])
 
+  const [chatLoaded, setChatLoaded] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const chatTriggerRef = useRef<HTMLButtonElement>(null)
   const [prompt, setPrompt] = useState("")
   const [state, setState] = useState<GenState>("idle")
   const [previewSkin, setPreviewSkin] = useState<Skin>("default")
@@ -234,19 +237,17 @@ export default function HaxDemo() {
               <p>
                 Describe a UI and the HAX ecosystem will generate, validate and render a live demo.
               </p>
+              <Button ref={chatTriggerRef} variant="outline" onClick={() => { setChatLoaded(true); setChatOpen(true) }}>
+                <MessageCircle aria-hidden="true" />
+                Try the A2UI chat demo
+              </Button>
+              {chatLoaded && (
+                <Suspense fallback={null}>
+                  <A2uiChatDialog open={chatOpen} onOpenChange={setChatOpen} triggerRef={chatTriggerRef} />
+                </Suspense>
+              )}
             </section>
 
-            <Tabs defaultValue="tsx">
-              <TabsList className="mx-auto">
-                <TabsTrigger value="tsx">TSX (code)</TabsTrigger>
-                <TabsTrigger value="a2ui">a2ui (JSON)</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="a2ui" className="rounded-md pt-6 focus-visible:ring-2 focus-visible:ring-ring">
-                <A2uiPanel />
-              </TabsContent>
-
-              <TabsContent value="tsx" className="space-y-8 rounded-md pt-6 focus-visible:ring-2 focus-visible:ring-ring">
             <section aria-label="Build prompt">
               <div className="space-y-3">
                 <Textarea
@@ -346,8 +347,6 @@ export default function HaxDemo() {
                 </div>
               )}
             </section>
-              </TabsContent>
-            </Tabs>
 
           </div>
         </main>

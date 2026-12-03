@@ -1,0 +1,28 @@
+/* Claude-like look for the simulated chat host. Deliberately not a registry skin.
+   Unlayered, like A2UI's injected stylesheet, so Tailwind layers can't reorder it. */
+[data-skin="chat-host"] {
+  --radius: 0.75rem;
+  --background: #faf9f5;
+  --foreground: #2b2a27;
+  --card: #ffffff;
+  --card-foreground: #2b2a27;
+  --popover: #faf9f5;
+  --popover-foreground: #2b2a27;
+  --primary: #b0522f;
+  --primary-foreground: #ffffff;
+  --secondary: #f0eee6;
+  --secondary-foreground: #2b2a27;
+  --muted: #f0eee6;
+  --muted-foreground: #65635b;
+  --accent: #e9e6dc;
+  --accent-foreground: #2b2a27;
+  --border: #dedbd0;
+  --input: #dedbd0;
+  --ring: #b0522f;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* A2UI's stylesheet sets `:root { color-scheme: light dark }`. Keep the page on its own mode. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
