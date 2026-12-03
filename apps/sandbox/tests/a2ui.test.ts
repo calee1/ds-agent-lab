@@ -1,75 +1,33 @@
 import assert from "node:assert/strict"
-import fs from "node:fs"
-import path from "node:path"
 import { test } from "node:test"
-import { getPath, resolveText } from "../src/lib/a2ui/bindings.ts"
-import type { A2uiMessage, Catalog } from "../src/lib/a2ui/types.ts"
-import { parseSurface } from "../src/lib/a2ui/validate.ts"
+import { AgentToRendererMessageSchema, MessageProcessor, basicCatalog } from "@a2ui/web_core/v1_0"
+import { ACTION_AGAIN, ACTION_GO, CATALOG_ID, SILLY_REPLIES, buildSillyMessages, sillyReply } from "../src/lib/a2ui/silly.ts"
 
-const catalog = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../public/registry/catalog.json"), "utf8")) as Catalog
-
-const surface = (components: unknown[], data?: unknown): A2uiMessage[] => [
-  { createSurface: { surfaceId: "main", catalogId: catalog.catalogId } },
-  { updateComponents: { surfaceId: "main", components } },
-  ...(data ? [{ updateDataModel: { surfaceId: "main", path: "/", value: data } }] : []),
-]
-
-const all14 = [
-  { id: "root", component: "Card", title: "All", children: ["b", "badge", "in", "ta", "cb", "sw", "sel", "al", "tabs", "pr", "sep", "sk", "tbl"] },
-  { id: "b", component: "Button", children: "Save" },
-  { id: "badge", component: "Badge", children: "New", variant: "secondary" },
-  { id: "in", component: "Input", "aria-label": "Name" },
-  { id: "ta", component: "Textarea", "aria-label": "Notes" },
-  { id: "cb", component: "Checkbox", label: "Agree" },
-  { id: "sw", component: "Switch", label: "Alerts" },
-  { id: "sel", component: "Select", "aria-label": "Plan", options: [{ value: "a", label: "A" }] },
-  { id: "al", component: "Alert", title: "Heads up" },
-  { id: "tabs", component: "Tabs", tabs: [{ value: "x", label: "X", children: ["inner"] }, { value: "y", label: "Y" }] },
-  { id: "inner", component: "Button", children: "Cancel", variant: "outline" },
-  { id: "pr", component: "Progress", value: 40 },
-  { id: "sep", component: "Separator" },
-  { id: "sk", component: "Skeleton" },
-  { id: "tbl", component: "Table", columns: [{ id: "n", header: "Name" }], rows: { "@path": "/rows" } },
-]
-
-test("a surface using all 14 catalog components is valid", () => {
-  const { surface: s, issues } = parseSurface(surface(all14, { rows: [{ n: "Ada" }] }), catalog)
-  assert.deepEqual(issues, [])
-  assert.equal(s?.components.length, all14.length)
-  assert.deepEqual(new Set(all14.map((c) => c.component)), new Set(Object.keys(catalog.components)))
+test("uses the official v1.0 basic catalog id", () => {
+  assert.equal(CATALOG_ID, basicCatalog.id)
 })
 
-test("flags unknown components, missing required props, bad enums and dangling children", () => {
-  const { issues } = parseSurface(
-    surface([
-      { id: "root", component: "Card", children: ["x", "ghost"] },
-      { id: "x", component: "Carousel" },
-      { id: "b", component: "Button" },
-      { id: "c", component: "Badge", children: "Hi", variant: "neon" },
-    ]),
-    catalog,
-  )
-  assert.ok(issues.some((i) => i.includes('"Carousel" is not in the catalog')))
-  assert.ok(issues.some((i) => i.includes('Button is missing required "children"')))
-  assert.ok(issues.some((i) => i.includes('variant "neon"')))
-  assert.ok(issues.some((i) => i.includes('child "ghost" does not exist')))
+test("the official processor accepts every canned reply", () => {
+  const processor = new MessageProcessor([basicCatalog], () => {})
+  SILLY_REPLIES.forEach((reply, i) => {
+    const id = `silly_${i + 1}`
+    const messages = buildSillyMessages(id, reply)
+    for (const m of messages) assert.ok(AgentToRendererMessageSchema.safeParse(m).success)
+    processor.processMessages(messages as Parameters<typeof processor.processMessages>[0])
+    const surface = processor.getSurfaces().get(id)
+    assert.ok(surface, `surface ${id} exists`)
+    assert.ok(surface.componentsModel.get("root"), "has a root component")
+    const json = JSON.stringify(messages)
+    assert.ok(!/"(theme|style|className)"/.test(json), "carries no styling")
+    assert.ok(json.includes(ACTION_GO) && json.includes(ACTION_AGAIN))
+  })
 })
 
-test("flags a wrong catalogId and more than one primary Button (DR-0012)", () => {
-  const msgs = surface([
-    { id: "a", component: "Button", children: "One" },
-    { id: "b", component: "Button", children: "Two", variant: "default" },
-  ])
-  ;(msgs[0].createSurface as { catalogId: string }).catalogId = "https://example.com/other"
-  const { issues } = parseSurface(msgs, catalog)
-  assert.ok(issues.some((i) => i.includes("does not match")))
-  assert.ok(issues.some((i) => i.startsWith("DR-0012")))
+test("the official v1.0 schema rejects theme in createSurface", () => {
+  const bad = { version: "1.0", createSurface: { surfaceId: "bad", catalogId: CATALOG_ID, theme: { primaryColor: "#f00" } } }
+  assert.equal(AgentToRendererMessageSchema.safeParse(bad).success, false)
 })
 
-test("bindings resolve @path into the data model", () => {
-  const data = { user: { name: "Ada" } }
-  assert.equal(getPath(data, "/user/name"), "Ada")
-  assert.equal(resolveText({ "@path": "/user/name" }, data), "Ada")
-  assert.equal(resolveText("literal", data), "literal")
-  assert.equal(resolveText({ "@path": "/missing" }, data), "")
+test("replies loop", () => {
+  assert.equal(sillyReply(SILLY_REPLIES.length), SILLY_REPLIES[0])
 })
