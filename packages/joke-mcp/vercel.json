@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist/ui",
+  "functions": {
+    "api/mcp.ts": { "maxDuration": 30, "includeFiles": "dist/ui/index.html" }
+  },
+  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }]
+}

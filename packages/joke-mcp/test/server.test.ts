@@ -28,3 +28,17 @@ test("ui:// resource serves the single-file branded bundle", async () => {
   assert.match(contents[0].text, /data-skin|branded/)
   assert.ok(!/<script[^>]+src=/.test(contents[0].text), "no external scripts")
 })
+
+test("HTTP endpoint answers initialize and tools/call statelessly", async () => {
+  const { default: handler } = await import("../api/mcp.ts")
+  const post = (body: unknown) =>
+    handler.fetch(new Request("http://localhost/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify(body),
+    }))
+  const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } })
+  assert.equal(init.status, 200)
+  const call: any = await (await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "tell_joke", arguments: { index: 1 } } })).json()
+  assert.match(call.result.content[0].text, /source of truth/)
+})
