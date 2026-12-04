@@ -4,7 +4,16 @@
   "buildCommand": "pnpm build",
   "outputDirectory": "dist/ui",
   "functions": {
-    "api/mcp.ts": { "maxDuration": 30, "includeFiles": "dist/ui/index.html" }
+    "api/mcp.ts": {
+      "maxDuration": 30,
+      "includeFiles": "dist/ui/index.html"
+    }
   },
-  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }]
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    }
+  ],
+  "trailingSlash": false
 }
