@@ -1,0 +1,33 @@
+/* The registry's branded skin, used as-is. */
+@import "../../../../apps/sandbox/src/styles/skins/branded.css";
+
+/* Nunito (Latin, upright only) is inlined as base64 by the single-file build, so no font CSP entry is needed. */
+@font-face {
+  font-family: "Nunito Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* Same mapping as the HAX demo's a2ui-skin.css: --a2ui-* variables pointed at brand tokens. */
+.hax-a2ui {
+  --a2ui-color-primary: var(--primary);
+  --a2ui-color-on-primary: var(--primary-foreground);
+  --a2ui-color-surface: var(--card);
+  --a2ui-color-on-surface: var(--card-foreground);
+  --a2ui-color-background: var(--background);
+  --a2ui-color-on-background: var(--foreground);
+  --a2ui-color-secondary: var(--secondary);
+  --a2ui-color-on-secondary: var(--secondary-foreground);
+  --a2ui-color-border: var(--border);
+  --a2ui-border-radius: var(--radius);
+  --a2ui-button-border-radius: var(--radius);
+  --a2ui-font-family-title: var(--font-sans);
+  --a2ui-card-padding: var(--a2ui-spacing-l);
+  --a2ui-card-margin: 0;
+  --a2ui-button-margin: 0;
+}
+
+html, body { margin: 0; background: transparent; }
+#root { padding: 4px; }

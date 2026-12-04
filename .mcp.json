@@ -2,7 +2,15 @@
   "mcpServers": {
     "ds-registry": {
       "command": "node",
-      "args": ["packages/mcp-server/src/server.ts"]
+      "args": [
+        "packages/mcp-server/src/server.ts"
+      ]
+    },
+    "joke-mcp": {
+      "command": "node",
+      "args": [
+        "packages/joke-mcp/src/server.ts"
+      ]
     }
   }
 }
