@@ -4,7 +4,7 @@ import { App } from "@modelcontextprotocol/ext-apps"
 import { A2uiSurface, type ReactCatalogComponent } from "@a2ui/react"
 import { renderMarkdown } from "@a2ui/markdown-it"
 import { MessageProcessor, basicCatalog, injectBasicCatalogStyles, setMarkdownRenderer } from "@a2ui/web_core/v1_0"
-import { ACTION_ANOTHER, ACTION_REVEAL, buildJokeMessages, pickJoke, type Joke } from "../jokes.ts"
+import { ACTION_ANOTHER, ACTION_REVEAL, buildJokeMessages, pickJoke, type Joke } from "../../api/_jokes.ts"
 import "./skin.css"
 
 type JokePayload = { joke: Joke; a2ui: unknown[] }

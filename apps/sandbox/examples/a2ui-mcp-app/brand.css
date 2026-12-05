@@ -1,0 +1,54 @@
+/*
+ * The whole skin for this MCP App. Two layers, both plain CSS:
+ *   1. Brand tokens: your design system's values
+ *   2. The lightweight layer: official --a2ui-* variables pointed at those tokens.
+ * Kept unlayered so it beats A2UI's injected (also unlayered) default sheet.
+ */
+
+/* 1. Brand tokens */
+:root {
+  --brand-background: oklch(0.97 0.012 193);
+  --brand-foreground: oklch(0.17 0.025 215);
+  --brand-surface: oklch(0.995 0.008 190);
+  --brand-primary: oklch(0.37 0.16 185);
+  /* teal */
+  --brand-on-primary: oklch(0.98 0 0);
+  --brand-secondary: oklch(0.88 0.06 175);
+  /* seafoam */
+  --brand-on-secondary: oklch(0.17 0.025 215);
+  --brand-border: oklch(0.86 0.04 185);
+  --brand-radius: 1rem;
+  --brand-font: "Nunito", system-ui, sans-serif;
+
+  /* A2UI's sheet sets color-scheme: light dark on :root; pin it so native controls match. */
+  color-scheme: light;
+}
+
+/* 2. The lightweight layer. a2ui-light must sit on the same element so derived
+      colours (hover, pressed) are recomputed from these values. */
+.brand-a2ui {
+  --a2ui-color-primary: var(--brand-primary);
+  --a2ui-color-on-primary: var(--brand-on-primary);
+  --a2ui-color-surface: var(--brand-surface);
+  --a2ui-color-on-surface: var(--brand-foreground);
+  --a2ui-color-background: var(--brand-background);
+  --a2ui-color-on-background: var(--brand-foreground);
+  --a2ui-color-secondary: var(--brand-secondary);
+  --a2ui-color-on-secondary: var(--brand-on-secondary);
+  --a2ui-color-border: var(--brand-border);
+  --a2ui-border-radius: var(--brand-radius);
+  --a2ui-button-border-radius: var(--brand-radius);
+  --a2ui-font-family-title: var(--brand-font);
+  --a2ui-card-padding: var(--a2ui-spacing-l);
+  /* Icons come from the trimmed Material Symbols font loaded in the page head. */
+  --a2ui-icon-font-family: "Material Symbols Outlined";
+}
+
+/* App chrome (not part of the A2UI skin) */
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--brand-background);
+  color: var(--brand-foreground);
+  font-family: var(--brand-font);
+}

@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node examples/a2ui-mcp-app/build.mjs && tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "a2ui:renderer": "node examples/a2ui-mcp-app/build.mjs"
   },
   "dependencies": {
     "@a2ui/markdown-it": "0.2.5",

@@ -1,5 +1,5 @@
 /**
- * Jokes expressed as A2UI v1.0 messages. Shared by the MCP server (which sends them)
+ * (Lives in api/ so Vercel compiles it.) Jokes expressed as A2UI v1.0 messages. Shared by the MCP server (which sends them)
  * and the ui:// app (which renders them with the branded skin).
  */
 export const CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
