@@ -65,9 +65,9 @@ export default function A2uiDemo() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-screen-lg px-4">
         <header className="py-4">
-          <Button variant="ghost" nativeButton={false} render={<a href="/hax-demo" />}>
+          <Button variant="ghost" nativeButton={false} render={<a href="/" />}>
             <ArrowLeft aria-hidden="true" />
-            HAX demo
+            Back
           </Button>
         </header>
 

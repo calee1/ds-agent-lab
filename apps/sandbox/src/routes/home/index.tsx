@@ -55,8 +55,9 @@ export default function Home() {
               An agent-driven website generator where every screen is built by AI, validated to be on-brand with approved design system components, following established UI guidelines, and generally accessible.
             </p>
             <div className="flex flex-wrap gap-4 justify-center mt-8">
-              <Button variant="secondary" render={<a href="/hax-demo" />}>HAX demo</Button>
-              <Button variant="secondary" render={<a href="/skin-demo" />}>Design System</Button>
+              <Button variant="secondary" nativeButton={false} render={<a href="/skin-demo" />}>DS demo</Button>
+              <Button variant="secondary" nativeButton={false} render={<a href="/hax-demo" />}>HAX demo</Button>
+              <Button variant="secondary" nativeButton={false} render={<a href="/a2ui-demo" />}>A2UI demo</Button>
             </div>
             <div className="mt-12 flex justify-center">
               <img
@@ -208,8 +209,9 @@ export default function Home() {
             <div className="text-center py-16 space-y-6">
               <h2 className="text-2xl font-semibold">Ready to explore?</h2>
               <div className="flex flex-wrap gap-4 justify-center">
-                <Button variant="secondary" render={<a href="/hax-demo" />}>HAX demo</Button>
-                <Button variant="secondary" render={<a href="/skin-demo" />}>Design System</Button>
+                <Button variant="secondary" nativeButton={false} render={<a href="/skin-demo" />}>DS demo</Button>
+                <Button variant="secondary" nativeButton={false} render={<a href="/hax-demo" />}>HAX demo</Button>
+                <Button variant="secondary" nativeButton={false} render={<a href="/a2ui-demo" />}>A2UI demo</Button>
               </div>
             </div>
           </section>

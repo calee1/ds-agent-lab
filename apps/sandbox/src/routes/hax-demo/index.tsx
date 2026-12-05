@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Sparkles, ArrowLeft, Loader2, AlertCircle, RefreshCw, ChevronDown, MessageCircle, ExternalLink } from "lucide-react"
+import { Sparkles, ArrowLeft, Loader2, AlertCircle, RefreshCw, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
@@ -115,12 +115,7 @@ export default function HaxDemo() {
   useEffect(() => {
     const prev = document.documentElement.getAttribute("data-skin") ?? "default"
     document.documentElement.setAttribute("data-skin", "branded")
-    // Scrolling to a focused control keeps it clear of the floating A2UI button.
-    document.documentElement.classList.add("scroll-pb-28")
-    return () => {
-      document.documentElement.setAttribute("data-skin", prev)
-      document.documentElement.classList.remove("scroll-pb-28")
-    }
+    return () => document.documentElement.setAttribute("data-skin", prev)
   }, [])
 
   const [prompt, setPrompt] = useState("")
@@ -227,7 +222,7 @@ export default function HaxDemo() {
           </Button>
         </header>
 
-        <main className="pb-28">
+        <main className="pb-16">
           <div className="max-w-2xl mx-auto space-y-8">
 
             <section className="text-center space-y-3">
@@ -343,18 +338,6 @@ export default function HaxDemo() {
         </main>
 
       </div>
-
-      <Button
-        variant="outline"
-        className="fixed right-6 bottom-6 z-40 shadow-lg"
-        nativeButton={false}
-        render={<a href="/a2ui-demo" target="_blank" rel="noopener noreferrer" />}
-      >
-        <MessageCircle aria-hidden="true" />
-        Try the A2UI demo
-        <ExternalLink aria-hidden="true" />
-        <span className="sr-only">(opens in a new window)</span>
-      </Button>
     </div>
   )
 }
