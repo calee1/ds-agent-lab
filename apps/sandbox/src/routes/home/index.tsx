@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Database, Cpu, CheckCircle, Eye, Sparkles, Palette, Shield, Layers, Sun, Moon } from "lucide-react"
+import { Database, Cpu, CheckCircle, Eye, Sparkles, Palette, Shield, Layers, Sun, Moon, LayoutGrid, Wand2, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -52,7 +52,9 @@ export default function Home() {
             <p className="text-sm text-muted-foreground mb-2">Human-AI eXperience</p>
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">HAX Design</h1>
             <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-              An agent-driven website generator where every screen is built by AI, validated to be on-brand with approved design system components, following established UI guidelines, and generally accessible.
+              A lab for design systems that AI agents build with. Agents turn a plain-language brief into pages made only
+              from approved components, and every page is checked for brand, guidelines and accessibility before you see
+              it. The same brand tokens then style agent answers inside AI hosts like Claude, through A2UI.
             </p>
             <div className="flex flex-wrap gap-4 justify-center mt-8">
               <Button variant="secondary" nativeButton={false} render={<a href="/skin-demo" />}>DS demo</Button>
@@ -80,9 +82,59 @@ export default function Home() {
               accessibility checks, a reviewer agent that enforces decision records, and a keyboard-accessibility
               agent. If any gate fails, the builder revises before you ever see the result.
             </p>
+            <p className="text-muted-foreground">
+              The design system also reaches beyond the website. With A2UI, an agent describes a card or form as data,
+              and the host draws it with standard components styled by your brand tokens. That lets an MCP service show
+              on-brand UI inside an AI chat.
+            </p>
           </section>
 
-          {/* Section 3 — How it works */}
+          {/* Section 3 — The demos */}
+          <section className="space-y-6">
+            <h2 className="text-2xl font-bold tracking-tight">Explore the demos</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <Card>
+                <CardContent className="pt-6 space-y-2">
+                  <span aria-hidden="true" className="text-foreground">
+                    <LayoutGrid size={20} />
+                  </span>
+                  <p className="font-medium">DS demo</p>
+                  <p className="text-sm text-muted-foreground">
+                    Every component in the design system, in three skins and light and dark modes. Switch skins to see
+                    tokens restyle the same components.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6 space-y-2">
+                  <span aria-hidden="true" className="text-foreground">
+                    <Wand2 size={20} />
+                  </span>
+                  <p className="font-medium">HAX demo</p>
+                  <p className="text-sm text-muted-foreground">
+                    Describe a screen in plain words. An agent builds it from the registry, the gates check it, and it
+                    renders live in any skin.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="pt-6 space-y-2">
+                  <span aria-hidden="true" className="text-foreground">
+                    <MessageSquare size={20} />
+                  </span>
+                  <p className="font-medium">A2UI demo</p>
+                  <p className="text-sm text-muted-foreground">
+                    Brand-skinned agent UI: a chat that answers with A2UI cards, a renderer file to copy for your own
+                    MCP App, and a live MCP server to try in Claude.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+
+          {/* Section 4 — How it works */}
           <section className="space-y-6">
             <h2 className="text-2xl font-bold tracking-tight">How it works</h2>
             <div className="flex justify-center">
@@ -160,7 +212,7 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Section 4 — Design pillars */}
+          {/* Section 5 — Design pillars */}
           <section className="space-y-6">
             <h2 className="text-2xl font-bold tracking-tight">Built on strong foundations</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -204,7 +256,7 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Section 5 — Footer CTA */}
+          {/* Section 6 — Footer CTA */}
           <section>
             <div className="text-center py-16 space-y-6">
               <h2 className="text-2xl font-semibold">Ready to explore?</h2>
