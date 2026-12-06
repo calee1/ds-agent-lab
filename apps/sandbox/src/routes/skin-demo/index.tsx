@@ -292,7 +292,8 @@ export default function SkinDemo() {
           </TabsList>
 
           {/* ── Components tab ── */}
-          <TabsContent value="components" className="mt-6 space-y-10 rounded-md focus-visible:ring-2 focus-visible:ring-ring">
+          {/* keepMounted: remounting re-runs the Command demo's auto-select, which scrolls the page to it. */}
+          <TabsContent value="components" keepMounted className="mt-6 space-y-10 rounded-md focus-visible:ring-2 focus-visible:ring-ring">
 
             {/* Stats row */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
